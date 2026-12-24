@@ -1,0 +1,1481 @@
+<!DOCTYPE html>
+<!-- Daily Checklist v2.5.4 -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Daily Checklist</title>
+<meta name="theme-color" content="#07080c">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Race Daily">
+<!-- fonts and the drag library ship with the app, so no browser privacy setting or blocker can strip them -->
+<link rel="preload" href="/fonts/jetbrains-mono-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/share-tech-mono-400.woff2" as="font" type="font/woff2" crossorigin>
+<script src="/vendor/Sortable.min.js?v=1.15.2"></script>
+<style>
+@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/jetbrains-mono-400.woff2) format('woff2')}
+@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:500;font-display:swap;src:url(/fonts/jetbrains-mono-500.woff2) format('woff2')}
+@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:700;font-display:swap;src:url(/fonts/jetbrains-mono-700.woff2) format('woff2')}
+@font-face{font-family:'JetBrains Mono';font-style:normal;font-weight:800;font-display:swap;src:url(/fonts/jetbrains-mono-800.woff2) format('woff2')}
+@font-face{font-family:'Share Tech Mono';font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/share-tech-mono-400.woff2) format('woff2')}
+:root{
+  --bg:#07080c;--bg2:#0b0d13;--panel:#0e1118;--panel2:#131722;--line:#222a38;--line2:#2e3849;
+  --y:#fcee0a;--c:#00f0ff;--r:#ff003c;--m:#ff2bd6;--g:#39ff88;--o:#ff8a00;--p:#9d5cff;
+  --tx:#d9dee8;--dim:#7a8396;--dim2:#4c5466;
+  --cut:12px;
+  --f:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+  --fd:'Share Tech Mono','JetBrains Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--tx);font-family:var(--f);font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
+body{min-height:100vh;background:
+  linear-gradient(rgba(0,240,255,.035) 1px,transparent 1px) 0 0/100% 32px,
+  linear-gradient(90deg,rgba(0,240,255,.035) 1px,transparent 1px) 0 0/32px 100%,
+  radial-gradient(1200px 600px at 85% -10%,rgba(252,238,10,.06),transparent 60%),
+  var(--bg)}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.018) 0 1px,transparent 1px 3px);z-index:100}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--c)}
+.wrap{max-width:1440px;margin:0 auto;padding:18px 18px 80px}
+
+/* clipped-corner frame: outer = border colour, inner = fill */
+.cut{--k:var(--line2);background:var(--k);padding:1px;clip-path:polygon(0 0,calc(100% - var(--cut)) 0,100% var(--cut),100% 100%,var(--cut) 100%,0 calc(100% - var(--cut)))}
+.cut>.in{background:var(--panel);clip-path:polygon(0 0,calc(100% - var(--cut)) 0,100% var(--cut),100% 100%,var(--cut) 100%,0 calc(100% - var(--cut)));height:100%}
+
+/* header */
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.brand .sys{font-size:11px;color:var(--c);letter-spacing:.2em;text-transform:uppercase;display:flex;gap:10px;align-items:center}
+.brand .sys i{width:8px;height:8px;background:var(--g);display:inline-block;box-shadow:0 0 8px var(--g);animation:blink 2.4s infinite}
+.brand .sys i.off{background:var(--r);box-shadow:0 0 8px var(--r)}
+@keyframes blink{0%,92%,100%{opacity:1}95%{opacity:.2}}
+.brand h1{margin:4px 0 0;font-family:var(--fd);font-weight:400;font-size:clamp(26px,4.4vw,44px);letter-spacing:.04em;color:var(--y);text-transform:uppercase;line-height:1;text-shadow:2px 0 0 rgba(255,0,60,.35),-2px 0 0 rgba(0,240,255,.25)}
+.brand .sub{color:var(--dim);font-size:clamp(14px,2.2vw,17px);line-height:1.35;margin-top:8px;letter-spacing:.08em;text-transform:uppercase}
+.topr{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.who{font-size:11px;color:var(--dim);letter-spacing:.12em;text-transform:uppercase;border:1px solid var(--line2);padding:6px 10px}
+.who b{color:var(--c);font-weight:700}
+
+/* buttons */
+.btn{--bk:var(--y);border:0;background:var(--bk);color:#05060a;font-weight:800;font-size:12px;letter-spacing:.12em;text-transform:uppercase;padding:10px 16px;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px));transition:filter .15s,transform .1s}
+.btn:hover{filter:brightness(1.12)}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{opacity:.35;cursor:not-allowed;filter:grayscale(.6)}
+.btn.c{--bk:var(--c)}.btn.r{--bk:var(--r);color:#fff}.btn.g{--bk:var(--g)}
+.btn.ghost{background:transparent;color:var(--c);box-shadow:inset 0 0 0 1px var(--c);clip-path:none}
+.btn.ghost.r{color:var(--r);box-shadow:inset 0 0 0 1px var(--r)}
+.btn.ghost.y{color:var(--y);box-shadow:inset 0 0 0 1px var(--y)}
+.btn.sm{padding:6px 10px;font-size:11px}
+.btn.xs{padding:4px 8px;font-size:10px;letter-spacing:.08em}
+
+/* HUD */
+.hud{display:grid;grid-template-columns:minmax(260px,1.4fr) minmax(240px,1fr);gap:10px;margin-bottom:14px}
+.stat .in{padding:14px 16px;position:relative}
+.stat .lbl{font-size:10px;letter-spacing:.2em;color:var(--dim);text-transform:uppercase}
+.stat .val{font-family:var(--fd);font-size:30px;line-height:1.1;margin-top:4px}
+.stat .val small{font-size:13px;color:var(--dim);margin-left:4px;font-family:var(--f)}
+.stat.main{--k:var(--y)}
+.stat.main .in{background:linear-gradient(135deg,rgba(252,238,10,.10),transparent 60%),var(--panel)}
+.stat.main .val{font-size:clamp(34px,5vw,52px);color:var(--y);text-shadow:0 0 22px rgba(252,238,10,.35)}
+.stat .foot{font-size:11px;color:var(--dim);margin-top:4px}
+.val.pos{color:var(--g)}.val.neg{color:var(--r)}.val.cy{color:var(--c)}.val.mg{color:var(--m)}
+.prog{height:6px;background:var(--line);margin-top:10px;position:relative;overflow:hidden}
+.prog>b{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,var(--c),var(--y));box-shadow:0 0 10px var(--c);transition:width .4s}
+.spark{display:flex;align-items:center;gap:4px;height:44px;margin-top:6px}
+.spark .bc{flex:1;display:flex;flex-direction:column;height:100%;align-items:center}
+.spark .up,.spark .dn{flex:1;width:100%;display:flex;justify-content:center}
+.spark .up{align-items:flex-end}.spark .dn{align-items:flex-start}
+.spark .up i{width:70%;background:var(--y);display:block}
+.spark .dn i{width:70%;background:var(--r);display:block}
+.spark .bc span{font-size:9px;color:var(--dim2)}
+
+/* tabs */
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line2);margin-bottom:16px;overflow-x:auto}
+.tab{background:none;border:0;padding:10px 16px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim);border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap;position:relative}
+.tab:hover{color:var(--tx)}
+.tab.on{color:var(--y);border-color:var(--y)}
+.tab .badge{display:inline-block;min-width:18px;padding:0 5px;margin-left:6px;background:var(--r);color:#fff;font-size:10px;letter-spacing:0;line-height:16px;text-align:center}
+
+/* toolbar */
+.bar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:12px}
+.seg{display:inline-flex;border:1px solid var(--line2)}
+.seg button{background:none;border:0;padding:7px 12px;font-size:11px;letter-spacing:.14em;color:var(--dim);text-transform:uppercase}
+.seg button.on{background:var(--c);color:#04060a;font-weight:800}
+.dim{color:var(--dim)}.mono-lbl{font-size:11px;letter-spacing:.16em;text-transform:uppercase}
+
+/* board */
+.board{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px;align-items:start}
+.col{--k:var(--c)}
+.col>.in{padding:0}
+.colh{padding:12px 14px 10px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px;background:linear-gradient(90deg,color-mix(in srgb,var(--k) 14%,transparent),transparent 70%)}
+.colh h3{margin:0;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--k);font-weight:800}
+.colh .ct{font-size:11px;color:var(--dim);white-space:nowrap}
+.colh .ct b{color:var(--tx)}
+.list{list-style:none;margin:0;padding:10px;display:flex;flex-direction:column;gap:8px;min-height:40px}
+.empty{padding:14px;color:var(--dim2);font-size:12px;text-align:center;letter-spacing:.1em;text-transform:uppercase}
+.card{--k:var(--c);position:relative;background:var(--panel2);border:1px solid var(--line);border-left:3px solid var(--k);display:flex;align-items:center;gap:10px;padding:10px 10px 10px 10px;touch-action:manipulation;transition:border-color .15s,background .15s;user-select:none;-webkit-user-select:none}
+.card:hover{border-color:var(--line2);border-left-color:var(--k)}
+.card .chk{flex:0 0 auto;width:34px;height:34px;border:1px solid var(--k);background:transparent;display:grid;place-items:center;color:#05060a;font-weight:800;font-size:16px;clip-path:polygon(0 0,calc(100% - 7px) 0,100% 7px,100% 100%,7px 100%,0 calc(100% - 7px))}
+.card .chk:hover{background:color-mix(in srgb,var(--k) 22%,transparent)}
+.card.st-done .chk,.card.st-approved .chk{background:var(--k)}
+.card.st-pending .chk{background:repeating-linear-gradient(45deg,var(--k) 0 4px,transparent 4px 8px)}
+.card.st-done,.card.st-approved{background:color-mix(in srgb,var(--k) 7%,var(--panel2))}
+.card.st-done .ttl,.card.st-approved .ttl{color:var(--dim);text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--k) 70%,transparent)}
+.card.off{opacity:.45}
+.card .bd{flex:1;min-width:0}
+.card .ttl{font-weight:700;font-size:13.5px;word-wrap:break-word}
+.card .note{font-size:11px;color:var(--dim);margin-top:2px}
+.meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:5px;align-items:center}
+.pill{font-size:10px;letter-spacing:.08em;padding:1px 6px;border:1px solid var(--line2);color:var(--dim);text-transform:uppercase;white-space:nowrap}
+.pill.p{color:var(--g);border-color:color-mix(in srgb,var(--g) 45%,transparent)}
+.pill.n{color:var(--r);border-color:color-mix(in srgb,var(--r) 45%,transparent)}
+.pill.v{color:var(--m);border-color:color-mix(in srgb,var(--m) 45%,transparent)}
+.pill.b{color:var(--p);border-color:color-mix(in srgb,var(--p) 55%,transparent)}
+.pill.w{color:var(--y);border-color:color-mix(in srgb,var(--y) 45%,transparent)}
+.grip{color:var(--dim2);font-size:14px;cursor:grab;padding:4px 2px;letter-spacing:-2px}
+.ghost-card{opacity:.35;border-style:dashed}
+.drag-card{box-shadow:0 0 0 1px var(--k),0 10px 30px rgba(0,0,0,.6)}
+.float{position:absolute;right:44px;top:6px;font-family:var(--fd);font-size:18px;color:var(--g);pointer-events:none;animation:fl .9s ease-out forwards;text-shadow:0 0 10px var(--g)}
+@keyframes fl{from{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-26px)}}
+.flash{animation:fsh .5s}
+@keyframes fsh{0%{box-shadow:0 0 0 0 var(--k)}50%{box-shadow:0 0 0 3px var(--k),0 0 24px var(--k)}100%{box-shadow:0 0 0 0 transparent}}
+
+/* shop */
+.shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.rw{--k:var(--m)}
+.rw .in{padding:16px;display:flex;flex-direction:column;gap:10px;background:linear-gradient(160deg,color-mix(in srgb,var(--k) 12%,transparent),transparent 55%),var(--panel)}
+.rw .nm{font-weight:800;font-size:15px;text-transform:uppercase;letter-spacing:.06em}
+.rw .cost{font-family:var(--fd);font-size:28px;color:var(--k)}
+.rw .cost small{font-size:12px;color:var(--dim);font-family:var(--f)}
+.rw .nt{font-size:12px;color:var(--dim);min-height:1em}
+.rw .need{font-size:11px;color:var(--dim2);letter-spacing:.06em}
+.section-t{font-size:11px;letter-spacing:.22em;color:var(--c);text-transform:uppercase;margin:26px 0 10px;display:flex;align-items:center;gap:10px}
+.section-t::after{content:"";flex:1;height:1px;background:var(--line2)}
+
+/* tables / rows */
+.rows{display:flex;flex-direction:column;gap:6px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--k,var(--line2))}
+.row .grow{flex:1;min-width:160px}
+.row .amt{font-family:var(--fd);font-size:17px;min-width:70px;text-align:right}
+.row .when{font-size:11px;color:var(--dim);min-width:120px}
+
+/* admin */
+.subtabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.subtabs button{background:var(--panel);border:1px solid var(--line2);color:var(--dim);padding:7px 12px;font-size:11px;letter-spacing:.14em;text-transform:uppercase}
+.subtabs button.on{border-color:var(--y);color:var(--y)}
+.panel{--k:var(--line2);margin-bottom:14px}
+.panel>.in{padding:14px}
+.panel h4{margin:0 0 10px;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--k);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.trow{display:grid;grid-template-columns:minmax(170px,2.2fr) 130px 96px auto 116px 92px 92px auto;gap:8px;align-items:center;padding:8px;border:1px solid var(--line);border-left:3px solid var(--k);background:var(--bg2);margin-bottom:6px}
+.trow .note-in{grid-column:1 / -1}
+.thead{display:grid;grid-template-columns:minmax(170px,2.2fr) 130px 96px auto 116px 92px 92px auto;gap:8px;padding:0 8px 4px 11px;font-size:10px;letter-spacing:.14em;color:var(--dim2);text-transform:uppercase}
+@media (max-width:1100px){
+  .thead{display:none}
+  .trow{grid-template-columns:1fr 1fr 1fr 1fr}
+  .trow>.t-title{grid-column:1 / -1}
+  .trow>.t-days{grid-column:1 / -1}
+  .trow>*[data-lbl]::before{content:attr(data-lbl);display:block;font-size:9px;letter-spacing:.14em;color:var(--dim2);text-transform:uppercase;margin-bottom:2px}
+}
+input[type=text],input[type=number],input[type=date],select,textarea{background:#05070b;border:1px solid var(--line2);padding:7px 8px;width:100%;outline:none;border-radius:0;min-width:0}
+input:focus,select:focus,textarea:focus{border-color:var(--c);box-shadow:0 0 0 1px var(--c)}
+input[type=number]{font-family:var(--fd);font-size:15px}
+input.pts{color:var(--g)}input.pen{color:var(--r)}
+label.ck{display:flex;gap:6px;align-items:center;font-size:11px;letter-spacing:.08em;color:var(--dim);text-transform:uppercase;white-space:nowrap;cursor:pointer}
+input[type=checkbox]{accent-color:var(--y);width:16px;height:16px}
+.days{display:flex;gap:2px}
+.days button{width:26px;height:26px;padding:0;border:1px solid var(--line2);background:transparent;color:var(--dim2);font-size:10px;font-weight:700}
+.days button.on{background:var(--c);color:#04060a;border-color:var(--c)}
+.swatch{display:flex;gap:4px;flex-wrap:wrap}
+.swatch button{width:20px;height:20px;border:1px solid #000;padding:0}
+.swatch button.on{outline:2px solid #fff;outline-offset:1px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.fld{display:flex;flex-direction:column;gap:4px}
+.fld>span{font-size:10px;letter-spacing:.16em;color:var(--dim);text-transform:uppercase}
+.hint{font-size:11.5px;color:var(--dim);margin:6px 0 0}
+.inline{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.inline input[type=number]{width:80px}
+
+/* banners, modal, toasts */
+.banner{border:1px solid var(--line2);border-left:3px solid var(--o);padding:10px 14px;margin-bottom:14px;font-size:12px;color:var(--tx);background:var(--panel)}
+.banner.err{border-left-color:var(--r)}
+.banner.info{border-left-color:var(--c)}
+.boot{padding:60px 20px;text-align:center;color:var(--dim);letter-spacing:.2em;text-transform:uppercase;font-size:12px}
+.boot b{color:var(--c)}
+#modal{position:fixed;inset:0;background:rgba(3,4,8,.78);display:grid;place-items:center;z-index:200;padding:20px;backdrop-filter:blur(3px)}
+#modal[hidden]{display:none}
+#modal .box{--k:var(--y);width:min(440px,100%)}
+#modal .box .in{padding:20px}
+#modal h5{margin:0 0 8px;font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:var(--k)}
+#modal p{margin:0 0 16px;color:var(--tx);font-size:13px}
+#modal .acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+#toasts{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:6px;z-index:300;width:min(460px,92vw)}
+.toast{background:var(--panel2);border:1px solid var(--line2);border-left:3px solid var(--c);padding:10px 14px;font-size:12px;animation:tin .2s}
+.toast.err{border-left-color:var(--r)}.toast.ok{border-left-color:var(--g)}
+@keyframes tin{from{opacity:0;transform:translateY(8px)}}
+
+@media (max-width:900px){
+  .hud{grid-template-columns:1fr 1fr}
+  .stat.main{grid-column:1 / -1}
+}
+@media (max-width:520px){
+  .wrap{padding:12px 10px 80px}
+  .stat .val{font-size:24px}
+  .board{grid-template-columns:1fr}
+  .tab{padding:10px 8px;letter-spacing:.06em;font-size:11px}
+  .tab .badge{margin-left:4px}
+  .bar .inline{width:100%}
+  .seg button{padding:7px 9px;letter-spacing:.08em}
+}
+
+#gate{position:fixed;inset:0;z-index:150;display:grid;place-items:center;padding:20px;background:rgba(5,6,10,.92)}
+#gate[hidden]{display:none}
+#gate .box{--k:var(--y);width:min(380px,100%)}
+#gate .in{padding:26px 22px}
+#gate h2{margin:0 0 4px;font-family:var(--fd);font-weight:400;color:var(--y);letter-spacing:.06em;font-size:26px;text-transform:uppercase}
+#gate p{margin:0 0 18px;color:var(--dim);font-size:12px;letter-spacing:.06em}
+#gate form{display:flex;flex-direction:column;gap:10px}
+#gate .er{color:var(--r);font-size:12px;min-height:1em}
+
+.top>.brand{min-width:0;max-width:100%;flex:1 1 260px}
+.brand .sys{min-width:0}
+.brand h1,.brand .sub{overflow-wrap:anywhere}
+@media (max-width:900px){.hud{grid-template-columns:minmax(0,1fr)!important}}
+.stat,.stat .in{min-width:0}
+.dateline{display:flex;align-items:center;gap:10px;white-space:nowrap}
+.dateline .fit{flex:0 1 auto;min-width:0}
+.dateline .pill{flex:none}
+.fit{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#sysline.fit{display:inline-block;vertical-align:bottom;min-width:0;flex:0 1 auto}
+/* quick add + one-offs */
+#quick{margin:-4px 0 18px;animation:qaIn .16s ease-out}
+@keyframes qaIn{from{opacity:0;transform:translateY(-6px)}}
+.tab-add{margin-left:auto;color:var(--c);display:inline-flex;align-items:center;gap:6px}
+.tab-add i{font-style:normal;font-size:18px;line-height:.6;display:inline-block;transition:transform .16s}
+.tab-add.open{color:var(--y);border-color:var(--y)}
+.tab-add.open i{transform:rotate(45deg)}
+.tabs.tight .tab-add-l{display:none}
+.tabs.tight .tab-add{padding-left:10px;padding-right:10px}
+.tabs.tight2{gap:0}
+.tabs.tight2 .tab{padding:10px 6px;letter-spacing:.03em;font-size:10.5px}
+.qa-x{align-self:flex-end;background:none;border:1px solid var(--line2);color:var(--dim);width:34px;height:34px;font-size:18px;line-height:1;padding:0}
+.qa-x:hover{border-color:var(--c);color:var(--c)}
+.qa{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+.qa .fld{gap:4px;min-width:0}
+.qa .qa-t{flex:1 1 260px}
+#qa-t{font-size:15px}
+.qa select{width:auto;max-width:200px}
+.qa input[type=date]{width:auto;min-width:0;-webkit-appearance:none;appearance:none;height:34px;line-height:20px}
+.qa .btn{align-self:flex-end;height:34px}
+.qa .dim-off{opacity:.4}
+.qa-h{margin:6px 0 0;min-height:1.2em}
+.pill.due{color:var(--tx);border-color:var(--line2)}
+.pill.due.today{color:var(--y);border-color:var(--y)}
+.pill.due.past{color:var(--o);border-color:var(--o)}
+.stat .todo{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin-top:10px}
+.stat .todo b{color:var(--c)}
+.stat .todo .dt{color:var(--y)}
+.stat .todo .pd{color:var(--o)}
+.t-days input[type=date]{width:auto;min-width:0}
+@media (max-width:560px){
+  .qa .qa-t{flex-basis:100%}
+  .qa .qa-s,.qa .qa-k{flex:1 1 40%}
+  .qa .qa-d{flex:1 1 100%}
+  .qa select,.qa input[type=date]{width:100%;max-width:none}
+  .qa .btn{flex:1 1 auto}
+  .qa-x{flex:none}
+}
+/* trends */
+.tr-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;align-items:start}
+.tr-wide{grid-column:1 / -1}
+.tr-big{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:2px 0 10px}
+.tr-big span{font-family:var(--fd);font-size:44px;color:var(--y);line-height:1}
+.tr-big small{color:var(--dim);font-size:12px}
+.tr-notes{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:5px;font-size:13px}
+.tr-notes b{color:var(--c);font-weight:700}
+.tb{display:grid;grid-template-columns:minmax(80px,140px) 1fr 70px;gap:10px;align-items:center;margin:7px 0;font-size:12px}
+.tb-l{color:var(--tx);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tb-t{height:10px;background:var(--line);position:relative;overflow:hidden}
+.tb-t b{position:absolute;inset:0 auto 0 0;background:var(--k);box-shadow:0 0 8px color-mix(in srgb,var(--k) 60%,transparent);transition:width .4s}
+.tb-v{text-align:right;font-family:var(--fd);font-size:14px;color:var(--tx)}
+.tb-v small{font-family:var(--f);font-size:10px;color:var(--dim);margin-left:4px}
+/* player's own lists */
+.pill.mine{color:var(--c);border-color:color-mix(in srgb,var(--c) 55%,transparent);font-size:9px;vertical-align:middle;margin-left:6px;letter-spacing:.1em}
+.trow.mine-row{grid-template-columns:minmax(170px,2.4fr) 100px auto 120px auto}
+@media (max-width:1100px){.trow.mine-row{grid-template-columns:1fr 1fr}}
+/* vacation */
+.pill.vac{color:var(--g);border-color:color-mix(in srgb,var(--g) 55%,transparent);background:rgba(57,255,136,.07);letter-spacing:.1em}
+.col.paused{opacity:.45}
+.col.paused .colh{background:none}
+/* priority */
+.prio{font-family:var(--f);font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;padding:1px 8px;border:1px solid;background:transparent;line-height:16px;white-space:nowrap}
+button.prio{cursor:pointer}
+.prio.high{color:var(--y);border-color:var(--y);background:rgba(252,238,10,.08)}
+.prio.med{color:var(--c);border-color:color-mix(in srgb,var(--c) 55%,transparent)}
+.prio.low{color:var(--dim);border-color:var(--line2)}
+.card.pr-high:not(.st-done):not(.st-approved){box-shadow:inset 3px 0 0 var(--k),0 0 0 1px rgba(252,238,10,.18)}
+.nextl{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:7px}
+.nextl li{display:flex;gap:8px;align-items:center;border-left:3px solid var(--k);padding:4px 8px;background:var(--panel2);font-size:13px}
+.nextl li span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.float{color:var(--c)!important;text-shadow:0 0 10px var(--c)!important;font-size:14px!important;letter-spacing:.12em}
+@media (max-width:900px){.hud{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="sys"><i id="dot" class="off"></i><span id="sysline">LINKING…</span></div>
+      <h1 id="title">TITLE_PENDING</h1>
+      <div class="sub" id="subtitle">Daily checklist</div>
+    </div>
+    <div class="topr" id="topr"></div>
+  </header>
+  <div id="banners"></div>
+  <section class="hud" id="hud"></section>
+  <nav class="tabs" id="tabs"></nav>
+  <section id="quick" hidden></section>
+  <main id="view"><div class="boot">Establishing <b>uplink</b>…</div></main>
+</div>
+<div id="modal" hidden></div>
+<div id="toasts"></div>
+<div id="gate" hidden><div class="box cut"><div class="in">
+  <h2 id="gate-t">Log in</h2><p id="gate-s">Sign in to continue.</p>
+  <form id="gate-f" autocomplete="on">
+    <label class="fld"><span>Name</span><input type="text" id="g-name" autocomplete="username" required></label>
+    <label class="fld"><span>Password</span><input type="password" id="g-pass" autocomplete="current-password" required></label>
+    <label class="fld" id="g-p2w" hidden><span>Confirm password</span><input type="password" id="g-pass2" autocomplete="new-password"></label>
+    <div class="er" id="g-er"></div>
+    <button class="btn" type="submit" id="g-btn">Log in</button>
+  </form></div></div></div>
+
+<script>
+/* Self-hosted data layer: provides the same claude.use("db"|"user") interface the dashboard expects, backed by this server. */
+(() => {
+'use strict';
+async function api(url, opt = {}){
+  const r = await fetch(url, {method: opt.method || 'GET', credentials:'same-origin', headers: opt.body ? {'Content-Type':'application/json'} : {}, body: opt.body ? JSON.stringify(opt.body) : undefined});
+  let j = null; try { j = await r.json(); } catch(_) {}
+  if (!r.ok) {
+    const e = new Error((j && j.error) || r.statusText || 'Request failed');
+    e.status = r.status; e.body = j;
+    e.code = (j && j.code) || (r.status === 401 ? 'revoked' : r.status >= 500 ? 'unavailable' : 'invalid_argument');
+    throw e;
+  }
+  return j;
+}
+window.HOST_API = api;
+const clone = x => x === undefined ? undefined : JSON.parse(JSON.stringify(x));
+function merge(a, b){ for (const k of Object.keys(b)) { const v = b[k]; if (v && typeof v === 'object' && !Array.isArray(v) && a[k] && typeof a[k] === 'object' && !Array.isArray(a[k])) merge(a[k], v); else a[k] = v; } return a; }
+const cache = new Map(), docL = new Map(), colL = new Map();
+const parentOf = p => p.slice(0, p.lastIndexOf('/'));
+const meta = {fromCache:false, hasPendingWrites:false};
+function docSnap(p){ const d = cache.get(p); return {id: p.split('/').pop(), exists: d !== undefined, data: () => clone(d), metadata: meta}; }
+function colSnap(c){
+  const docs = []; for (const p of cache.keys()) if (parentOf(p) === c) docs.push(docSnap(p));
+  docs.sort((a,b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+  return {docs, size: docs.length, empty: !docs.length, docChanges: () => [], metadata: meta};
+}
+let notifyQ = new Set(), notifyT = 0;
+function notify(p){
+  notifyQ.add(p);
+  if (notifyT) return;
+  notifyT = setTimeout(() => {
+    const ps = notifyQ; notifyQ = new Set(); notifyT = 0;
+    const cols = new Set();
+    for (const x of ps) { (docL.get(x) || []).forEach(f => f()); cols.add(parentOf(x)); }
+    for (const c of cols) (colL.get(c) || []).forEach(f => f());
+  }, 0);
+}
+function listen(map, key, fn){ if (!map.has(key)) map.set(key, new Set()); map.get(key).add(fn); setTimeout(fn, 0); return () => map.get(key).delete(fn); }
+async function write(op, p, data){
+  const prev = cache.get(p);
+  if (op === 'update' && prev === undefined) throw {code:'invalid_argument', message:'Document does not exist'};
+  if (op === 'set') cache.set(p, clone(data)); else if (op === 'update') cache.set(p, merge(clone(prev), clone(data))); else cache.delete(p);
+  notify(p);
+  try { await api('/api/db/write', {method:'POST', body:{ops:[{op, path:p, data}]}}); }
+  catch(e) { if (prev === undefined) cache.delete(p); else cache.set(p, prev); notify(p); if (e.status === 401) location.reload(); throw {code:e.code, message:e.message}; }
+}
+function docRef(p){
+  return {id: p.split('/').pop(), path: p,
+    get: async () => docSnap(p),
+    set: d => write('set', p, d), update: d => write('update', p, d), delete: () => write('delete', p),
+    onSnapshot: (next) => listen(docL, p, () => next(docSnap(p))),
+    collection: c => colRef(p + '/' + c)};
+}
+function colRef(c){
+  return {path: c,
+    doc: id => docRef(c + '/' + (id || Math.random().toString(36).slice(2, 12))),
+    add: async d => { const r = docRef(c + '/' + Math.random().toString(36).slice(2, 12)); await r.set(d); return r; },
+    get: async () => colSnap(c),
+    onSnapshot: (next) => listen(colL, c, () => next(colSnap(c)))};
+}
+const db = {doc: docRef, collection: colRef};
+async function loadAll(){
+  const all = await api('/api/db');
+  const seen = new Set(Object.keys(all.docs || {}));
+  for (const p of [...cache.keys()]) if (!seen.has(p)) { cache.delete(p); notify(p); }
+  for (const [p, d] of Object.entries(all.docs || {})) { cache.set(p, d); notify(p); }
+}
+function stream(){
+  const es = new EventSource('/api/stream');
+  let opened = false;
+  es.addEventListener('open', () => { if (opened) loadAll().catch(() => {}); opened = true; });
+  es.addEventListener('change', ev => {
+    try { for (const c of JSON.parse(ev.data)) { if (c.data === null) cache.delete(c.path); else cache.set(c.path, c.data); notify(c.path); } } catch(_) {}
+  });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) loadAll().catch(() => {}); });
+}
+let me = null;
+function gate(setup){
+  const g = document.getElementById('gate'); g.hidden = false;
+  if (setup) {
+    document.getElementById('gate-t').textContent = 'First boot';
+    document.getElementById('gate-s').textContent = 'Create the owner (parent) account.';
+    document.getElementById('g-p2w').hidden = false;
+    document.getElementById('g-btn').textContent = 'Create account';
+    document.getElementById('g-pass').autocomplete = 'new-password';
+  }
+  document.getElementById('g-name').focus();
+  document.getElementById('gate-f').addEventListener('submit', async e => {
+    e.preventDefault();
+    const name = document.getElementById('g-name').value.trim(), password = document.getElementById('g-pass').value;
+    const er = document.getElementById('g-er'); er.textContent = '';
+    if (setup && password !== document.getElementById('g-pass2').value) { er.textContent = "Passwords don't match."; return; }
+    try { await api(setup ? '/api/setup' : '/api/login', {method:'POST', body:{name, password}}); location.reload(); }
+    catch(err) { er.textContent = err.message; }
+  });
+}
+const ready = (async () => {
+  try { me = await api('/api/me'); }
+  catch(e) { if (e.status === 401) { gate(!!(e.body && e.body.setup)); return false; } return null; }
+  await loadAll(); stream(); return true;
+})();
+const user = {
+  isOwner: async () => me.role === 'owner', canEdit: async () => me.role !== 'player',
+  role: async () => me.role, id: async () => me.id, me: async () => ({id: me.id, name: me.name}),
+  can: async () => true,
+  profiles: async ids => { const n = await api('/api/names'); return Object.fromEntries(ids.map(i => [i, {name: n[i] || ''}])); }
+};
+window.claude = {use: async name => {
+  const ok = await ready;
+  if (ok === false) return new Promise(() => {});
+  if (!ok) return null;
+  return name === 'db' ? db : name === 'user' ? user : null;
+}};
+})();
+</script>
+<script>
+(() => {
+'use strict';
+/* Daily Checklist — v2.5.4 (checklist edition: no points, streaks or rewards) */
+const VERSION = '2.5.4';
+
+/* ---------- constants ---------- */
+const COLORS = {yellow:'#fcee0a',cyan:'#00f0ff',red:'#ff003c',magenta:'#ff2bd6',green:'#39ff88',orange:'#ff8a00',purple:'#9d5cff',white:'#e8ecf2'};
+const DOW = ['SU','MO','TU','WE','TH','FR','SA'];
+const DOWS = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const DOWL = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const PRIO = {high:{l:'High', r:0}, med:{l:'Med', r:1}, low:{l:'Low', r:2}};
+const PRIO_CYCLE = {high:'med', med:'low', low:'high'};
+
+/* ---------- state ---------- */
+const S = {
+  db:null, user:null, me:null, role:null, myName:'', canWrite:true, readOnlyForced:false,
+  cfg:null, board:null, tasks:{}, tasksRaw:{}, ptasks:{}, psec:{}, comp:{}, people:{},
+  ready:new Set(), err:null, stale:false, booted:false
+};
+const KEYS = ['cfg','board','tasksRaw','ptasks','psec','comp','people'];
+let view = 'ops', adminTab = 'tasks', showAll = false, preview = false, doneView = false, qaOpen = false;
+let sortMode = 'mine';
+try { sortMode = localStorage.getItem('cl_sort') === 'prio' ? 'prio' : 'mine'; } catch(_) {}
+let dragging = false, pendingRender = false, rafId = 0;
+const sortables = [];
+const known = new Set();
+
+/* ---------- utils ---------- */
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2,'0');
+const dkey = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parseD = k => { const [y,m,d] = k.split('-').map(Number); return new Date(y, m-1, d); };
+const addDays = (k,n) => { const d = parseD(k); d.setDate(d.getDate()+n); return dkey(d); };
+const dow = k => parseD(k).getDay();
+const today = () => dkey(new Date());
+const uid = () => Math.random().toString(36).slice(2,8) + Date.now().toString(36);
+const col = k => COLORS[k] || k || COLORS.cyan;
+const fmtWhen = ms => { if(!ms) return ''; const d = new Date(ms); return d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}); };
+const fmtDay = k => parseD(k).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
+const fmtLong = k => parseD(k).toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
+
+const ROLE_LABEL = {owner:'Admin', parent:'Parent', viewer:'Viewer', player:'Player'};
+const both = (lg, sh) => `<span class="fit" data-lg="${esc(lg)}" data-sh="${esc(sh)}">${esc(lg)}</span>`;
+/* Responsive labels: show the full wording, and switch to the short form only when it doesn't fit the space the layout gives it. */
+function fitLabels(root){
+  const tb = document.getElementById('tabs');
+  if (tb) { tb.classList.remove('tight','tight2'); const over = () => tb.scrollWidth > tb.clientWidth + 1;
+    if (over()) tb.classList.add('tight'); if (over()) tb.classList.add('tight2'); }
+  (root || document).querySelectorAll('[data-lg]').forEach(el => {
+    el.textContent = el.dataset.lg;
+    if (el.scrollWidth > el.clientWidth + 1) el.textContent = el.dataset.sh;
+  });
+}
+let fitT = 0;
+window.addEventListener('resize', () => { clearTimeout(fitT); fitT = setTimeout(() => fitLabels(), 80); });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => fitLabels());
+const fmtShort = k => parseD(k).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
+function isAdmin(){ if (preview) return false; return S.role === 'owner' || S.role === 'parent'; }   // Admin tab
+function realAdmin(){ return S.role === 'owner' || S.role === 'parent'; }
+function isOwner(){ return !preview && S.role === 'owner'; }                                          // Team tab
+function teamLabel(){ const n = (S.cfg?.playerName || '').trim(); return n ? 'Team ' + n : 'Team'; }
+
+/* ---------- toasts & modals ---------- */
+function toast(msg, kind=''){
+  const t = document.createElement('div'); t.className = 'toast ' + kind; t.textContent = msg;
+  $('#toasts').appendChild(t); setTimeout(() => t.remove(), 3600);
+}
+function errMsg(e){
+  const c = e && e.code;
+  if (c === 'invalid_argument') return 'Change refused — this account may not have permission to edit that.';
+  if (c === 'quota_exceeded') return 'Storage is full.';
+  if (c === 'resource_exhausted') return 'Too many changes at once — slow down a moment.';
+  if (c === 'revoked') return 'You were signed out. Reload to continue.';
+  return 'Could not save — check the connection and try again.';
+}
+function confirmBox({title='Confirm', body='', ok='Confirm', cancel='Cancel', danger=false}){
+  return new Promise(res => {
+    const m = $('#modal');
+    m.innerHTML = `<div class="box cut" style="--k:${danger?'var(--r)':'var(--y)'}"><div class="in">
+      <h5>${esc(title)}</h5><p>${body}</p>
+      <div class="acts"><button class="btn ghost sm" data-x="0">${esc(cancel)}</button><button class="btn sm ${danger?'r':''}" data-x="1">${esc(ok)}</button></div></div></div>`;
+    m.hidden = false;
+    const done = v => { m.hidden = true; m.innerHTML = ''; m.onclick = null; document.removeEventListener('keydown', key); res(v); };
+    const key = e => { if (e.key === 'Escape') done(false); };
+    document.addEventListener('keydown', key);
+    m.onclick = e => { const b = e.target.closest('[data-x]'); if (b) done(b.dataset.x === '1'); else if (e.target === m) done(false); };
+    setTimeout(() => m.querySelector('[data-x="1"]')?.focus(), 30);
+  });
+}
+function promptBox({title, body='', ok='Save', type='text'}){
+  return new Promise(res => {
+    const m = $('#modal');
+    m.innerHTML = `<div class="box cut"><div class="in"><h5>${esc(title)}</h5><p>${body}</p>
+      <input type="${type}" id="pb-in" autocomplete="new-password" style="margin-bottom:14px">
+      <div class="acts"><button class="btn ghost sm" data-x="0">Cancel</button><button class="btn sm" data-x="1">${esc(ok)}</button></div></div></div>`;
+    m.hidden = false;
+    const inp = m.querySelector('#pb-in');
+    const done = v => { m.hidden = true; m.innerHTML = ''; m.onclick = null; res(v); };
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') done(inp.value); if (e.key === 'Escape') done(null); });
+    m.onclick = e => { const b = e.target.closest('[data-x]'); if (b) done(b.dataset.x === '1' ? inp.value : null); else if (e.target === m) done(null); };
+    setTimeout(() => inp.focus(), 30);
+  });
+}
+
+/* ---------- writes ---------- */
+const queues = {};
+function W(path, fn){
+  if (!S.db) return Promise.resolve();
+  const p = (queues[path] || Promise.resolve())
+    .then(() => fn(S.db.doc(path)))
+    .then(() => { known.add(path); })
+    .catch(e => { console.warn('write failed', path, e); toast(errMsg(e), 'err'); });
+  queues[path] = p; return p;
+}
+const deb = {};
+function patch(path, data, ms=450){
+  const d = deb[path] || (deb[path] = {data:{}, t:0});
+  Object.assign(d.data, data);
+  clearTimeout(d.t);
+  d.t = setTimeout(() => { const body = d.data; delete deb[path]; W(path, r => r.update(body)); }, ms);
+}
+function pendingOf(path, field){ return deb[path] && field in deb[path].data ? deb[path].data[field] : undefined; }
+function cfgVal(field){ const p = pendingOf('config/main', field); return p !== undefined ? p : S.cfg?.[field]; }
+function cats(){ return (cfgVal('categories') || []).slice(); }
+function canWrite(){ return S.canWrite && !S.readOnlyForced && S.role !== 'viewer'; }
+
+/* ---------- domain ---------- */
+function taskActiveOn(t, d){ return (!t.archived || t.archived > d) && (!t.created || t.created <= d || (d === today() && t.created > d)); }
+function scheduledOn(t, d){ if (isOne(t)) return !ONE[t.id] || ONE[t.id] >= d; return t.kind === 'voluntary' || (t.days || []).includes(dow(d)); }
+function itemOf(d, tid){ return S.comp[d]?.items?.[tid]; }
+/* one-off tasks: stay on the list until checked; optional due date */
+const isOne = t => !!t && t.kind === 'oneoff';
+const todoSection = c => !!c && c.listType === 'todo';
+let ONE = {};   // task id -> last date it was checked off
+function indexOneoffs(){
+  ONE = {};
+  for (const [d, c] of Object.entries(S.comp || {})) for (const [tid, it] of Object.entries(c.items || {}))
+    if ((it.status === 'done' || it.status === 'approved' || it.status === 'pending') && (!ONE[tid] || d > ONE[tid])) ONE[tid] = d;
+}
+function dueInfo(t, T){
+  if (!isOne(t) || !t.due || /^$/.test(t.due)) return null;
+  T = T || today();
+  const diff = Math.round((parseD(t.due) - parseD(T)) / 864e5);
+  if (diff < 0) return {cls:'past', l:'Past due · ' + parseD(t.due).toLocaleDateString(undefined,{month:'short',day:'numeric'})};
+  if (diff === 0) return {cls:'today', l:'Due today'};
+  if (diff === 1) return {cls:'', l:'Due tomorrow'};
+  if (diff < 7) return {cls:'', l:'Due ' + DOWS[dow(t.due)]};
+  return {cls:'', l:'Due ' + parseD(t.due).toLocaleDateString(undefined,{month:'short',day:'numeric'})};
+}
+const urgent = (t, T) => isOne(t) && t.due && t.due <= T && ONE[t.id] !== T && !ONE[t.id];
+function urgentFirst(list, T){ return list.filter(t => urgent(t, T)).sort((a,b) => a.due.localeCompare(b.due)).concat(list.filter(t => !urgent(t, T))); }
+function statusOf(d, tid){ const s = itemOf(d, tid)?.status; return s === 'void' ? undefined : s; }
+const COUNTS = s => s === 'done' || s === 'approved' || s === 'pending';
+function prioOf(id){ const p = S.board?.prio?.[id] || S.tasks[id]?.prio; return PRIO[p] ? p : 'med'; }
+function orderOf(catId){ return (S.board?.order?.[catId]) || []; }
+function tasksIn(catId){
+  const ord = orderOf(catId);
+  const list = Object.entries(S.tasks).filter(([,t]) => t.cat === catId && !t.archived)
+    .map(([id,t]) => ({id, ...t}))
+    .sort((a,b) => {
+      const ia = ord.indexOf(a.id), ib = ord.indexOf(b.id);
+      if (ia !== -1 || ib !== -1) return (ia === -1 ? 1e9 : ia) - (ib === -1 ? 1e9 : ib);
+      return (a.created || '').localeCompare(b.created || '') || (a.title||'').localeCompare(b.title||'');
+    });
+  return list;
+}
+function byPrio(list){ return list.map((t,i) => [t,i]).sort((a,b) => PRIO[prioOf(a[0].id)].r - PRIO[prioOf(b[0].id)].r || a[1] - b[1]).map(x => x[0]); }
+function todayLists(){
+  const T = today(); const req = [], opt = [], one = [];
+  for (const c of allCats()) for (const t of tasksIn(c.id)) {
+    if (catPaused(c, T)) continue;
+    if (!taskActiveOn(t, T) || !scheduledOn(t, T)) continue;
+    (isOne(t) ? one : t.kind === 'voluntary' ? opt : req).push({...t, catName:c.name, catColor:c.color});
+  }
+  return {req, opt, one};
+}
+/* vacation mode: chosen sections pause until it's switched off or the end date passes */
+function vacation(){ const v = cfgVal('vacation'); return v && typeof v === 'object' ? v : {on:false, until:''}; }
+function vacationOn(d){
+  const v = vacation(); d = d || today();
+  if (v.on && (!v.since || d >= v.since) && (!v.until || d <= v.until)) return true;
+  // past breaks only ever cover days before today, so switching vacation off takes effect immediately
+  return d < today() && (v.history || []).some(p => d >= p.from && d <= p.to);
+}
+function closeVacation(v){
+  if (!v.on || !v.since) return v;
+  const T = today(), end = v.until && v.until < T ? v.until : addDays(T, -1);   // the break ends yesterday; today is a normal day
+  if (end >= v.since) v.history = [...(v.history || []), {from:v.since, to:end}].slice(-50);
+  return v;
+}
+function catPaused(c, d){ return vacationOn(d) && !!c.vacPause; }
+/* the player's own sections & tasks live in psections/ and ptasks/ (player-writable); parents' in config & tasks/ */
+function playerCats(){
+  return Object.entries(S.psec || {}).map(([id, c]) => ({id, ...c, own:true})).sort((a,b) => (a.created||0) - (b.created||0));
+}
+function allCats(){ return [...(S.cfg?.categories || []), ...playerCats()]; }
+function mergeTasks(){
+  const o = {...(S.tasksRaw || {})};
+  for (const [id, t] of Object.entries(S.ptasks || {})) o[id] = {...t, own:true};
+  S.tasks = o;
+}
+function canEditMine(){ return canWrite() && (S.role === 'player' || S.role === 'owner' || S.role === 'parent'); }
+function pendingQueue(){
+  const out = [];
+  for (const [d,c] of Object.entries(S.comp)) for (const [tid,it] of Object.entries(c.items || {})) if (it.status === 'pending') out.push({d, tid, ...it});
+  return out.sort((a,b) => a.at - b.at);
+}
+
+/* the server may stamp dates in its own time zone; an admin's device corrects anything in the future */
+let datesFixed = false;
+function fixFutureDates(){
+  if (datesFixed || !S.cfg || !canWrite() || !realAdmin()) return;
+  datesFixed = true;
+  const T = today();
+  if (!S.cfg.startDate || S.cfg.startDate > T) W('config/main', r => r.update({startDate:T}));
+  if (S.cfg.subtitle === 'Daily ops // earn // spend') W('config/main', r => r.update({subtitle:'Daily checklist'}));
+  for (const [id, t] of Object.entries(S.tasksRaw)) if (t.created && t.created > T) W('tasks/' + id, r => r.update({created:T}));
+}
+
+/* ---------- actions ---------- */
+function toggleTask(tid, cardEl){
+  if (!canWrite()) return toast('View only.', 'err');
+  const T = today(), t = S.tasks[tid]; if (!t) return;
+  const c0 = allCats().find(x => x.id === t.cat);
+  if (!scheduledOn(t, T) || (c0 && catPaused(c0, T))) return toast('Not on today’s list.');
+  const path = 'completions/' + T;
+  const st = statusOf(T, tid);
+  if (st === 'approved' && !isAdmin()) return toast('Already checked by a parent.');
+  if (st === 'done' || st === 'pending' || st === 'approved') {
+    W(path, r => r.update({items:{[tid]:{status:'void', at:Date.now()}}}));
+    localItem(T, tid, {status:'void'});
+  } else {
+    const it = {status:(t.verify && !isAdmin()) ? 'pending' : 'done', at:Date.now(), title:t.title || 'Task', by:S.me || null};
+    W(path, async r => { const ex = known.has(path) || (await r.get()).exists; return ex ? r.update({items:{[tid]:it}}) : r.set({date:T, items:{[tid]:it}}); });
+    localItem(T, tid, it);
+    if (cardEl) {
+      const f = document.createElement('span'); f.className = 'float';
+      f.textContent = it.status === 'pending' ? 'SENT' : 'DONE';
+      cardEl.appendChild(f); cardEl.classList.add('flash');
+    }
+  }
+  schedule();
+}
+function localItem(d, tid, it){
+  const c = S.comp[d] ? {...S.comp[d], items:{...(S.comp[d].items||{})}} : {date:d, items:{}};
+  c.items[tid] = {...(c.items[tid]||{}), ...it};
+  S.comp = {...S.comp, [d]: c};
+}
+function saveBoard(next){
+  S.board = {...(S.board || {}), ...next};
+  const body = {order: S.board.order || {}, prio: S.board.prio || {}};
+  W('board/main', r => r.set(body));
+}
+function saveOrder(catId, visibleIds){
+  const full = tasksIn(catId).map(t => t.id);
+  const vis = new Set(visibleIds); const seq = visibleIds.slice();
+  const result = full.map(id => vis.has(id) ? seq.shift() : id);
+  saveBoard({order: {...(S.board?.order || {}), [catId]: result}});
+}
+function setPrio(id, p){
+  if (!PRIO[p]) return;
+  saveBoard({prio: {...(S.board?.prio || {}), [id]: p}});
+  schedule();
+}
+
+/* ---------- rendering ---------- */
+function schedule(){ if (rafId) return; rafId = requestAnimationFrame(() => { rafId = 0; render(); }); }
+function editingInView(){
+  const a = document.activeElement;
+  return a && $('#view').contains(a) && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'checkbox';
+}
+function render(){
+  try { return renderInner(); } finally { renderQuick(); fitLabels(); }
+}
+function renderInner(){
+  indexOneoffs();
+  if (dragging || editingInView()) { pendingRender = true; return; }
+  pendingRender = false;
+  renderHeader(); renderBanners();
+  if (!S.booted) return;
+  if (!S.cfg) { $('#hud').innerHTML = ''; $('#tabs').innerHTML = ''; if (S.ready.has('cfg')) renderEmpty(); else $('#view').innerHTML = '<div class="boot">Establishing <b>uplink</b>…</div>'; return; }
+  renderHUD(); renderTabs();
+  if (view === 'admin' && !isAdmin()) view = 'ops';
+  if (view === 'mine' && !canEditMine()) view = 'ops';
+  sortables.splice(0).forEach(s => { try { s.destroy(); } catch(_){} });
+  if (view === 'ops') renderOps();
+  else if (view === 'hist') renderHistory();
+  else if (view === 'mine') renderMine();
+  else if (view === 'admin') renderAdmin();
+}
+function renderHeader(){
+  const t = S.cfg?.title?.trim() || 'TITLE_PENDING';
+  $('#title').textContent = t;
+  $('#subtitle').textContent = (S.cfg?.subtitle && S.cfg.subtitle !== 'Daily ops // earn // spend') ? S.cfg.subtitle : 'Daily checklist';
+  document.title = t === 'TITLE_PENDING' ? 'Daily Checklist' : t;
+  const online = S.db && !S.err && !S.stale;
+  $('#dot').className = online ? '' : 'off';
+  const sys = !S.db ? 'OFFLINE' : (S.stale ? 'SIGNAL WEAK' : (online ? 'NET LINK // ONLINE' : 'LINK ERROR'));
+  const sl = $('#sysline'); sl.className = 'fit';
+  sl.dataset.lg = sys + ' · ' + DOWL[dow(today())].toUpperCase(); sl.dataset.sh = sys + ' · ' + DOWS[dow(today())].toUpperCase();
+  let h = '';
+  if (S.booted && S.cfg) {
+    h += `<span class="who">${esc(S.myName || '')} // <b>${preview ? 'PREVIEW' : esc((ROLE_LABEL[S.role] || 'Player').toUpperCase())}</b></span>`;
+    const pn = (S.cfg.playerName || '').trim() || 'Player';
+    if (realAdmin()) h += `<button class="btn ghost sm ${preview?'y':''}" data-act="preview">${preview ? 'Exit ' + esc(pn) + ' view' : 'View as ' + esc(pn)}</button>`;
+    h += `<button class="btn ghost sm r" data-act="logout">Log out</button>`;
+  }
+  $('#topr').innerHTML = h;
+}
+function renderBanners(){
+  let h = '';
+  if (S.booted && !S.db) h += `<div class="banner err">Couldn't connect to the data. Check the server is running, then reload.</div>`;
+  if (S.stale) h += `<div class="banner">Data link is slow — what you see may be out of date.</div>`;
+  if (S.booted && S.role === 'viewer') h += `<div class="banner info">View-only access — you can see the checklist and history but can't change anything.</div>`;
+  $('#banners').innerHTML = h;
+}
+function renderEmpty(){
+  $('#view').innerHTML = realAdmin()
+    ? `<div class="boot">No configuration found.<br><br><button class="btn" data-act="init">Initialize</button></div>`
+    : `<div class="boot">Waiting for a parent to set things up.</div>`;
+}
+function prioTag(id, clickable){
+  const p = prioOf(id);
+  return clickable
+    ? `<button class="prio ${p}" data-act="prio" data-id="${esc(id)}" title="Tap to change priority">${PRIO[p].l}</button>`
+    : `<span class="prio ${p}">${PRIO[p].l}</span>`;
+}
+function renderHUD(){
+  const T = today();
+  const {req, opt, one} = todayLists();
+  const openOne = one.filter(t => !ONE[t.id]);
+  const dueToday = openOne.filter(t => t.due === T).length, pastDue = openOne.filter(t => t.due && t.due < T).length;
+  const doneReq = req.filter(t => COUNTS(statusOf(T, t.id))).length;
+  const doneOpt = opt.filter(t => COUNTS(statusOf(T, t.id))).length;
+  const pct = req.length ? Math.round(doneReq / req.length * 100) : 100;
+  const left = byPrio(req.filter(t => !COUNTS(statusOf(T, t.id))));
+  const waiting = req.concat(opt).filter(t => statusOf(T, t.id) === 'pending').length;
+  const clear = req.length > 0 && left.length === 0;
+  const next = urgentFirst(openOne, T).filter(t => urgent(t, T)).concat(left).slice(0, 3).map(t => `<li style="--k:${col(t.color || t.catColor)}">${prioTag(t.id, false)}<span>${esc(t.title)}</span></li>`).join('');
+  $('#hud').innerHTML = `
+    <div class="stat main cut"><div class="in">
+      <div class="lbl dateline">${both((S.cfg.playerName ? S.cfg.playerName + ' // ' : '') + fmtLong(T), (S.cfg.playerName ? S.cfg.playerName + ' // ' : '') + fmtShort(T))}${vacationOn() ? '<span class="pill vac">Vacation mode</span>' : ''}</div>
+      <div class="val">${clear ? '<span style="color:var(--g)">ALL CLEAR</span>' : `${doneReq}<small>of ${req.length} done</small>`}</div>
+      <div class="prog"><b style="width:${pct}%"></b></div>
+      ${openOne.length ? `<div class="todo"><b>${openOne.length}</b> open to-do${openOne.length===1?'':'s'}${dueToday ? ` · <span class="dt">${dueToday} due today</span>` : ''}${pastDue ? ` · <span class="pd">${pastDue} past due</span>` : ''}</div>` : ''}
+      <div class="foot">${doneOpt ? `+${doneOpt} extra${doneOpt===1?'':'s'} done · ` : ''}${waiting ? `${waiting} waiting on a parent check` : vacationOn() ? (clear ? 'All set. Enjoy the break.' : 'Just the basics while you’re on break.') : (clear ? 'Nice work.' : 'One thing at a time.')}</div>
+    </div></div>
+    <div class="stat cut next"><div class="in">
+      <div class="lbl">Up next</div>
+      ${next ? `<ul class="nextl">${next}</ul>` : `<div class="foot" style="margin-top:10px">${req.length || one.length ? 'Nothing left on today’s list.' : 'Nothing scheduled today.'}</div>`}
+    </div></div>`;
+}
+function renderTabs(){
+  const pend = pendingQueue().length;
+  const tabs = [['ops','Checklist'],['hist','History']];
+  if (canEditMine()) tabs.push(['mine', mineLabel()]);
+  if (isAdmin()) tabs.push(['admin','Admin']);
+  const qOpen = qaOpen && view === 'ops' && !doneView;
+  $('#tabs').innerHTML = tabs.map(([k,l]) => `<button class="tab ${view===k?'on':''}" data-act="tab" data-v="${k}">${l}${k==='admin'&&pend?`<span class="badge">${pend}</span>`:''}</button>`).join('')
+    + (canWrite() && (isAdmin() || qaMine()) ? `<button class="tab tab-add ${qOpen?'open':''}" data-act="qa-toggle" aria-expanded="${qOpen}" aria-controls="quick" title="${qOpen ? 'Close quick add' : 'Quick add a task'}"><i>+</i><span class="tab-add-l">${qOpen ? 'Close' : 'Add'}</span></button>` : '');
+}
+function cardHTML(t, T){
+  const st = statusOf(T, t.id) || 'open';
+  const c0 = allCats().find(x => x.id === t.cat);
+  const sched = scheduledOn(t, T) && taskActiveOn(t, T) && !(c0 && catPaused(c0, T));
+  const k = t.color ? col(t.color) : 'var(--catk)';
+  const lbl = st === 'pending' ? 'Waiting on parent' : st === 'approved' ? 'Checked' : st === 'rejected' ? 'Try again' : '';
+  return `<li class="card st-${st} ${sched?'':'off'} pr-${prioOf(t.id)}" data-id="${esc(t.id)}" style="--k:${k}">
+    <button class="chk" data-act="toggle" data-id="${esc(t.id)}" aria-label="Check off ${esc(t.title)}" ${sched && canWrite()?'':'disabled'}>${st==='done'||st==='approved'?'✓':''}</button>
+    <div class="bd">
+      <div class="ttl">${esc(t.title || 'Untitled')}</div>
+      ${t.note ? `<div class="note">${esc(t.note)}</div>` : ''}
+      <div class="meta">
+        ${prioTag(t.id, canWrite())}
+        ${t.kind === 'voluntary' ? '<span class="pill b">Optional</span>' : ''}
+        ${isOne(t) ? (() => { const di = dueInfo(t, T); return (di && !COUNTS(st) ? `<span class="pill due ${di.cls}">${esc(di.l)}</span>` : ''); })() : ''}
+        ${t.verify ? '<span class="pill v">Parent check</span>' : ''}
+        ${lbl ? `<span class="pill w">${lbl}</span>` : ''}
+        ${showAll && t.kind !== 'voluntary' && !isOne(t) ? `<span class="pill">${(t.days||[]).length===7?'Daily':(t.days||[]).map(i=>DOW[i]).join(' ')||'No days'}</span>` : ''}
+      </div>
+    </div>
+    ${canWrite() && sortMode === 'mine' ? '<span class="grip" title="Drag to rank">⋮⋮</span>' : ''}
+  </li>`;
+}
+function renderOps(){
+  const T = today();
+  if (doneView) return renderDone();
+  let h = `<div class="bar"><div class="inline">
+      <div class="seg"><button class="${!showAll&&!doneView?'on':''}" data-act="showall" data-v="0">Today</button><button class="${showAll&&!doneView?'on':''}" data-act="showall" data-v="1">All</button><button class="${doneView?'on':''}" data-act="showall" data-v="done">Done</button></div>
+      <div class="seg"><button class="${sortMode==='mine'?'on':''}" data-act="sort" data-v="mine">My order</button><button class="${sortMode==='prio'?'on':''}" data-act="sort" data-v="prio">Priority</button></div></div>
+    <span class="dim mono-lbl" style="flex:1 1 200px;min-width:0">${sortMode==='mine' ? both('Drag cards to rank · tap a tag to change priority', 'Drag to rank · tap tag for priority') : both('Sorted by priority · switch to My order to drag', 'Sorted by priority')}</span></div><div class="board">`;
+  let shown = 0;
+  for (const c of allCats()) {
+    const paused = catPaused(c, T);
+    if (paused && !showAll) continue;
+    let list = tasksIn(c.id);
+    if (!showAll) list = list.filter(t => scheduledOn(t, T) && taskActiveOn(t, T));
+    if (sortMode === 'prio') list = byPrio(list);
+    list = urgentFirst(list, T);
+    if (!list.length && !showAll) continue;
+    shown++;
+    const daily = list.filter(t => !isOne(t)), ones = list.filter(isOne), openN = ones.filter(t => !ONE[t.id]).length;
+    const doneN = daily.filter(t => COUNTS(statusOf(T, t.id))).length;
+    const ctTxt = !daily.length && ones.length ? `<b>${openN}</b> open` : `<b>${doneN}</b>/${daily.length}${openN ? ` · ${openN} to-do` : ''}`;
+    h += `<div class="col cut ${paused?'paused':''}" style="--k:${col(c.color)};--catk:${col(c.color)}"><div class="in">
+      <div class="colh"><h3>${esc(c.name)}${c.own ? ` <span class="pill mine">${S.role === 'player' && !preview ? 'Mine' : esc(((S.cfg.playerName||'').trim() || 'Player') + "'s")}</span>` : ''}</h3><span class="ct">${paused ? '<span class="pill vac">Paused</span>' : ctTxt}</span></div>
+      <ul class="list" data-cat="${esc(c.id)}">${list.map(t => cardHTML(t, T)).join('') || '<li class="empty">Nothing here</li>'}</ul>
+    </div></div>`;
+  }
+  h += '</div>';
+  if (!shown) h = h.replace('<div class="board"></div>', `<div class="boot">Nothing on the list today.${isAdmin()?'<br><br><button class="btn sm" data-act="tab" data-v="admin">Add tasks</button>':''}</div>`);
+  $('#view').innerHTML = h;
+  if (canWrite() && sortMode === 'mine' && window.Sortable) {
+    document.querySelectorAll('.list[data-cat]').forEach(ul => {
+      sortables.push(new Sortable(ul, {
+        animation:160, delay:160, delayOnTouchOnly:true, touchStartThreshold:6,
+        filter:'.chk,.prio,.empty', preventOnFilter:false, draggable:'.card',
+        ghostClass:'ghost-card', chosenClass:'drag-card',
+        onStart:() => { dragging = true; },
+        onEnd:() => { dragging = false; saveOrder(ul.dataset.cat, [...ul.querySelectorAll('.card')].map(li => li.dataset.id)); if (pendingRender) schedule(); }
+      }));
+    });
+  }
+}
+/* ---------- trends: patterns only — no streaks, no misses, no red ---------- */
+let trendRange = 28, histMode = 'trends';
+try { if (localStorage.getItem('cl_hist') === 'days') histMode = 'days'; } catch(_) {}
+function histToggle(){
+  return `<div class="seg hseg"><button class="${histMode==='trends'?'on':''}" data-act="hmode" data-v="trends">Trends</button><button class="${histMode==='days'?'on':''}" data-act="hmode" data-v="days">Day by day</button></div>`;
+}
+const SLOTS = [['Morning',5,12],['Afternoon',12,17],['Evening',17,22],['Late night',22,29]];
+function slotOf(ms){ let hr = new Date(ms).getHours(); if (hr < 5) hr += 24; return SLOTS.findIndex(([,a,b]) => hr >= a && hr < b); }
+function trendData(n){
+  const T = today(), start0 = S.cfg?.startDate || T;
+  let from = addDays(T, -n); if (from < start0) from = start0;
+  const days = [], cats = allCats(), secs = {}, wk = Array.from({length:7}, () => ({e:0, d:0})), slots = [0,0,0,0];
+  let extras = 0, allClear = 0;
+  for (let d = from; d < T; d = addDays(d, 1)) {
+    let e = 0, dn = 0;
+    for (const c of cats) {
+      if (catPaused(c, d)) continue;
+      for (const t of tasksIn(c.id).concat(Object.entries(S.tasks).filter(([,x]) => x.cat === c.id && x.archived && x.archived > d).map(([id,x]) => ({id, ...x})))) {
+        if (isOne(t) || !taskActiveOn(t, d) || !scheduledOn(t, d)) continue;
+        const ok = COUNTS(statusOf(d, t.id));
+        const s = secs[c.id] || (secs[c.id] = {name:c.name, color:c.color, e:0, d:0, x:0});
+        if (t.kind === 'voluntary') { if (ok) { extras++; s.x++; } continue; }
+        e++; s.e++; if (ok) { dn++; s.d++; }
+      }
+    }
+    for (const it of Object.values(S.comp[d]?.items || {})) if (COUNTS(it.status) && it.at) { const k = slotOf(it.at); if (k >= 0) slots[k]++; }
+    if (e) { wk[dow(d)].e += e; wk[dow(d)].d += dn; if (dn === e) allClear++; }
+    days.push({d, e, dn});
+  }
+  return {days, secs:Object.values(secs), wk, slots, extras, allClear, from};
+}
+const pct = (d, e) => e ? Math.round(d / e * 100) : null;
+function bar(label, p, sub, k){
+  return `<div class="tb"><span class="tb-l">${esc(label)}</span><span class="tb-t"><b style="width:${p ?? 0}%;--k:${k || 'var(--c)'}"></b></span><span class="tb-v">${p == null ? '—' : p + '%'}${sub ? `<small>${esc(sub)}</small>` : ''}</span></div>`;
+}
+function renderTrends(){
+  const n = trendRange, D = trendData(n);
+  const seg = `<div class="bar"><div class="inline">${histToggle()}<div class="seg">${[[14,'2 weeks'],[28,'4 weeks'],[84,'12 weeks']].map(([v,l]) => `<button class="${n===v?'on':''}" data-act="trange" data-v="${v}">${l}</button>`).join('')}</div></div>
+    <span class="dim mono-lbl">Patterns through yesterday · just for noticing</span></div>`;
+  const tracked = D.days.filter(x => x.e);
+  if (!tracked.length) { $('#view').innerHTML = seg + `<div class="boot">Trends show up after a few days of using the checklist.</div>`; return; }
+  const E = tracked.reduce((s,x) => s + x.e, 0), Dn = tracked.reduce((s,x) => s + x.dn, 0);
+  // weekly
+  const weeks = [];
+  for (const x of tracked) { const ws = addDays(x.d, -((dow(x.d) + 6) % 7)); let w = weeks.find(q => q.ws === ws); if (!w) weeks.push(w = {ws, e:0, d:0}); w.e += x.e; w.d += x.dn; }
+  // weekday order Mon..Sun
+  const wd = [1,2,3,4,5,6,0].map(i => ({i, p:pct(D.wk[i].d, D.wk[i].e)}));
+  const best = wd.filter(x => x.p != null).sort((a,b) => b.p - a.p)[0];
+  const slotTot = D.slots.reduce((a,b) => a + b, 0), topSlot = slotTot ? D.slots.indexOf(Math.max(...D.slots)) : -1;
+  const secs = D.secs.filter(s => s.e).map(s => ({...s, p:pct(s.d, s.e)})).sort((a,b) => b.p - a.p);
+  const notes = [];
+  if (best) notes.push(`<b>${DOWL[best.i]}s</b> are your strongest day — ${best.p}% of the list on average.`);
+  if (topSlot >= 0) notes.push(`Most things get checked off in the <b>${SLOTS[topSlot][0].toLowerCase()}</b>.`);
+  if (secs[0]) notes.push(`<b>${esc(secs[0].name)}</b> is your most consistent section.`);
+  if (D.allClear) notes.push(`<b>${D.allClear}</b> all-clear day${D.allClear===1?'':'s'} in this stretch.`);
+  if (D.extras) notes.push(`<b>${D.extras}</b> optional thing${D.extras===1?'':'s'} done on top of the list.`);
+  let h = seg + `<div class="tr-grid">
+    <div class="panel cut tr-wide" style="--k:var(--y)"><div class="in"><h4>What stands out</h4>
+      <div class="tr-big"><span>${pct(Dn,E)}%</span><small>of the daily list done over ${tracked.length} day${tracked.length===1?'':'s'}</small></div>
+      <ul class="tr-notes">${notes.map(x => `<li>${x}</li>`).join('')}</ul></div></div>
+    <div class="panel cut" style="--k:var(--c)"><div class="in"><h4>Week by week</h4>
+      ${weeks.map(w => bar('Wk of ' + parseD(w.ws).toLocaleDateString(undefined,{month:'short',day:'numeric'}), pct(w.d, w.e))).join('')}</div></div>
+    <div class="panel cut" style="--k:var(--c)"><div class="in"><h4>By day of the week</h4>
+      ${wd.map(x => bar(DOWS[x.i], x.p, '', best && x.i === best.i ? 'var(--y)' : '')).join('')}</div></div>
+    <div class="panel cut" style="--k:var(--m)"><div class="in"><h4>Time of day</h4>
+      ${SLOTS.map(([l],i) => bar(l, slotTot ? Math.round(D.slots[i] / slotTot * 100) : null, '', 'var(--m)')).join('')}
+      <p class="hint">Share of check-offs by when they happened.</p></div></div>
+    <div class="panel cut" style="--k:var(--g)"><div class="in"><h4>By section</h4>
+      ${secs.map(s => bar(s.name, s.p, s.x ? ` +${s.x}` : '', col(s.color))).join('')}
+      ${D.secs.filter(s => !s.e && s.x).map(s => `<div class="tb"><span class="tb-l">${esc(s.name)}</span><span class="tb-t"></span><span class="tb-v">+${s.x}<small> extra</small></span></div>`).join('')}
+    </div></div>
+  </div>`;
+  $('#view').innerHTML = h;
+}
+function renderHistory(){
+  if (histMode === 'trends') return renderTrends();
+  const T = today(); let h = '';
+  for (let i = 0; i < 14; i++) {
+    const d = addDays(T, -i);
+    const items = Object.entries(S.comp[d]?.items || {}).filter(([,it]) => COUNTS(it.status)).sort((a,b) => (a[1].at||0) - (b[1].at||0));
+    if (!items.length) continue;
+    h += `<div class="section-t">${i===0?'Today':i===1?'Yesterday':esc(fmtDay(d))} · ${items.length} done</div><div class="rows">`;
+    h += items.map(([tid,it]) => {
+      const t = S.tasks[tid]; const c = allCats().find(x => x.id === t?.cat);
+      return `<div class="row" style="--k:${col(t?.color || c?.color)}"><span class="when">${esc(fmtWhen(it.at))}</span><span class="grow">${esc(it.title || t?.title || 'Task')}</span>${c?`<span class="pill">${esc(c.name)}</span>`:''}${it.status==='pending'?'<span class="pill v">Waiting on parent</span>':it.status==='approved'?'<span class="pill p">Checked</span>':''}</div>`;
+    }).join('') + '</div>';
+  }
+  $('#view').innerHTML = `<div class="bar">${histToggle()}<span class="dim mono-lbl">Last two weeks</span></div>` + (h || `<div class="boot">Nothing checked off yet.</div>`);
+}
+
+function renderDone(){
+  const T = today();
+  const rows = Object.entries(S.tasks).filter(([id, t]) => isOne(t) && !t.archived && ONE[id]).map(([id, t]) => ({id, ...t, doneOn:ONE[id]}))
+    .sort((a,b) => b.doneOn.localeCompare(a.doneOn));
+  const canDel = t => canWrite() && (t.own ? canEditMine() : isAdmin());
+  let h = `<div class="bar"><div class="inline"><div class="seg"><button data-act="showall" data-v="0">Today</button><button data-act="showall" data-v="1">All</button><button class="on" data-act="showall" data-v="done">Done</button></div></div>
+    <span class="dim mono-lbl" style="flex:1 1 200px;min-width:0">${both('Finished to-dos · restore one to put it back on the list', 'Finished to-dos')}</span></div><div class="rows">`;
+  h += rows.map(t => { const c = allCats().find(x => x.id === t.cat);
+    return `<div class="row" style="--k:${col(t.color || c?.color)}"><span class="when">${esc(t.doneOn === T ? 'Today' : fmtShort(t.doneOn))}</span><span class="grow">${esc(t.title)}</span>${c ? `<span class="pill">${esc(c.name)}</span>` : ''}
+      ${canWrite() ? `<button class="btn ghost xs" data-act="restore" data-id="${esc(t.id)}">Restore</button>` : ''}${canDel(t) ? `<button class="btn ghost r xs" data-act="del-one" data-id="${esc(t.id)}">Delete</button>` : ''}</div>`; }).join('');
+  $('#view').innerHTML = h + (rows.length ? '' : '<div class="boot">Nothing finished yet.</div>') + '</div>';
+}
+
+/* ---------- quick add ---------- */
+const QA_NEW = '__new_todo__';
+const qaMine = () => S.role === 'player' || preview;
+function canQuick(){ return qaOpen && canWrite() && (isAdmin() || qaMine()) && view === 'ops' && !doneView; }
+function qaSections(){ return qaMine() ? playerCats() : cats(); }
+function lsGet(k){ try { return localStorage.getItem(k) || ''; } catch(_) { return ''; } }
+function lsSet(k, v){ try { localStorage.setItem(k, v); } catch(_) {} }
+function renderQuick(){
+  const q = $('#quick'); if (!q) return;
+  if (!S.cfg || !canQuick()) { q.hidden = true; return; }
+  q.hidden = false;
+  const mode = qaMine() ? 'mine' : 'parent';
+  if (q.dataset.mode !== mode) {
+    q.dataset.mode = mode;
+    q.innerHTML = `<form class="qa" autocomplete="off">
+      <label class="fld qa-t"><span>Quick add</span><input type="text" id="qa-t" placeholder="Quick add a task…" maxlength="80" enterkeyhint="done"></label>
+      <label class="fld qa-s"><span>Section</span><select id="qa-c"></select></label>
+      <label class="fld qa-k"><span>Type</span><select id="qa-k"><option value="required">Daily</option><option value="oneoff">One-off</option><option value="voluntary">Optional</option></select></label>
+      <label class="fld qa-d" id="qa-dw"><span>Due (one-offs)</span><input type="date" id="qa-d"></label>
+      <button class="btn c sm" type="submit">Add</button>
+      <button class="qa-x" type="button" data-act="qa-toggle" aria-label="Close quick add" title="Close">×</button>
+    </form><div class="hint qa-h" id="qa-h"></div>`;
+    $('#qa-c').addEventListener('change', () => { qaDefaultType(); qaHint(); });
+    $('#qa-k').addEventListener('change', () => { if ($('#qa-k').value !== 'oneoff') $('#qa-d').value = ''; qaHint(); });
+    const onDue = () => { if ($('#qa-d').value) $('#qa-k').value = 'oneoff'; qaHint(); };
+    $('#qa-d').addEventListener('input', onDue); $('#qa-d').addEventListener('change', onDue);
+    q.querySelector('form').addEventListener('submit', e => { e.preventDefault(); quickAdd(); });
+    const k = lsGet('qa_k_' + mode); if (k) $('#qa-k').value = k; else q.dataset.fresh = '1';
+  }
+  const sel = $('#qa-c'), cs = qaSections();
+  const hasTodo = cs.some(todoSection);
+  const saved = sel.value || lsGet('qa_c_' + mode);
+  const opts = cs.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('') + (hasTodo ? '' : `<option value="${QA_NEW}">+ New To-do section</option>`);
+  if (sel.dataset.sig !== opts) {
+    sel.innerHTML = opts; sel.dataset.sig = opts;
+    const pick = cs.find(c => c.id === saved) ? saved : (cs.find(todoSection)?.id || (cs.length ? (hasTodo ? cs[0].id : QA_NEW) : QA_NEW));
+    sel.value = pick;
+    if (q.dataset.fresh) { qaDefaultType(); delete q.dataset.fresh; }
+  }
+  qaHint();
+}
+function qaDefaultType(){
+  const id = $('#qa-c').value, c = qaSections().find(x => x.id === id);
+  $('#qa-k').value = (id === QA_NEW || todoSection(c)) ? 'oneoff' : 'required';
+  if ($('#qa-k').value !== 'oneoff') $('#qa-d').value = '';
+}
+function qaHint(){
+  const id = $('#qa-c')?.value; if (!id) return;
+  const c = qaSections().find(x => x.id === id), k = $('#qa-k').value, d = $('#qa-d').value;
+  const sec = id === QA_NEW ? 'a new To-do section' : (c ? c.name : 'this section');
+  $('#qa-dw').classList.toggle('dim-off', k !== 'oneoff');
+  $('#qa-h').textContent = k === 'oneoff' ? `Adds a one-off to ${sec}${d ? ', due ' + fmtShort(d) : ''}. It stays on the list until it’s checked off.`
+    : k === 'voluntary' ? `Adds an optional task to ${sec}: it shows every day and doesn’t count toward the daily total.`
+    : `Adds a daily task to ${sec}, on that section’s usual days.`;
+}
+async function quickAdd(){
+  const inp = $('#qa-t'), title = inp.value.trim();
+  if (!title) { inp.focus(); return; }
+  const mine = qaMine(), mode = mine ? 'mine' : 'parent', T = today(), ALL = [0,1,2,3,4,5,6];
+  let cat = $('#qa-c').value; const kind = $('#qa-k').value; const due = kind === 'oneoff' ? ($('#qa-d').value || '') : '';
+  if (cat === QA_NEW) {
+    const name = 'To-do';
+    if (mine) { cat = 'p' + uid(); S.psec = {...S.psec, [cat]:{name, color:'cyan', days:ALL, listType:'todo', created:Date.now()}}; await W('psections/' + cat, r => r.set(S.psec[cat])); }
+    else { cat = 'c' + uid(); const cs = cats(); cs.push({id:cat, name, color:'cyan', days:ALL, listType:'todo'}); patch('config/main', {categories:cs}, 0); }
+  }
+  const c = (mine ? playerCats() : cats()).find(x => x.id === cat) || {};
+  const tid = (mine ? 'q' : '') + uid();
+  const body = {title, cat, days:(c.days && c.days.length ? c.days : ALL).slice(), kind, verify:false, color:null, note:'', prio:'med', created:T, archived:null, due};
+  if (mine) body.by = S.me || null;
+  W((mine ? 'ptasks/' : 'tasks/') + tid, r => r.set(body));
+  saveBoard({order: {...(S.board?.order || {}), [cat]: [tid, ...tasksIn(cat).map(t => t.id).filter(x => x !== tid)]}});
+  lsSet('qa_c_' + mode, cat); lsSet('qa_k_' + mode, kind);
+  inp.value = ''; $('#qa-d').value = ''; inp.focus();
+  toast(`Added to ${c.name || 'To-do'}.`, 'ok');
+  schedule();
+}
+
+function toggleQuick(force){
+  const open = force ?? !(qaOpen && view === 'ops' && !doneView);
+  qaOpen = open;
+  if (open) { doneView = false; if (view !== 'ops') { view = 'ops'; try { history.replaceState(null, '', '#ops'); } catch(_) {} } }
+  render();
+  if (open) setTimeout(() => $('#qa-t')?.focus(), 30);
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && qaOpen && $('#quick')?.contains(document.activeElement) && $('#modal').hidden) toggleQuick(false); });
+
+/* ---------- the player's own lists ---------- */
+function mineLabel(){ if (S.role === 'player' || preview) return 'My Lists'; const n = (S.cfg?.playerName || '').trim(); return n ? n + "'s lists" : "Player's lists"; }
+/* switching a task's Type redraws its row right away (a focused menu otherwise holds the redraw),
+   and a new One-off lands with its due date field selected */
+function kindSwitched(sel, dueSel){
+  const toOne = sel.value === 'oneoff';
+  sel.blur();
+  setTimeout(() => { render(); if (toOne) { const d = document.querySelector(dueSel); if (d) d.focus(); } }, 120);
+}
+function kindOpts(t){ const k = isOne(t) ? 'oneoff' : t.kind === 'voluntary' ? 'voluntary' : 'required'; return [['required','Daily list'],['oneoff','One-off'],['voluntary','Optional']].map(([v,l]) => `<option value="${v}" ${k===v?'selected':''}>${l}</option>`).join(''); }
+function renderMine(){
+  const T = today(); const ps = playerCats(); const self = S.role === 'player' || preview;
+  let h = `<p class="hint" style="margin:0 0 14px">${self ? 'Add your own sections and tasks. They show up on your checklist next to the others, and only you (and your parents) can change them.' : 'Sections and tasks the player made for themselves. You can tidy them up here.'}</p>`;
+  for (const c of ps) {
+    const list = Object.entries(S.ptasks).filter(([,t]) => t.cat === c.id && !t.archived).map(([id,t]) => ({id, ...t}));
+    const ord = orderOf(c.id); list.sort((a,b) => { const ia = ord.indexOf(a.id), ib = ord.indexOf(b.id); return (ia<0?1e9:ia) - (ib<0?1e9:ib) || (a.created||'').localeCompare(b.created||''); });
+    h += `<div class="panel cut" style="--k:${col(c.color)}"><div class="in">
+      <div class="grid2" data-psec="${esc(c.id)}" style="margin-bottom:12px">
+        <label class="fld"><span>Section name</span><input type="text" data-pf="name" value="${esc(c.name)}" maxlength="40"></label>
+        <div class="fld"><span>Colour</span>${swatches('psec-color', c.id, c.color, false)}</div>
+        <label class="fld"><span>List type</span><select data-pf="listType"><option value="daily" ${!todoSection(c)?'selected':''}>Daily checklist</option><option value="todo" ${todoSection(c)?'selected':''}>To-do list</option></select></label>
+        <div class="fld"><span>Default days for new tasks</span>${daysHTML('psec-day', c.id, c.days)}</div>
+        <div class="fld"><span>&nbsp;</span><div class="inline"><button class="btn xs" data-act="pt-add" data-id="${esc(c.id)}">+ Task</button><button class="btn ghost r xs" data-act="psec-del" data-id="${esc(c.id)}">Delete section</button></div></div>
+      </div>
+      ${list.map(t => `<div class="trow mine-row" data-ptask="${esc(t.id)}" style="--k:${col(c.color)}">
+        <div class="t-title" data-lbl="Task"><input type="text" data-ptf="title" value="${esc(t.title)}" placeholder="Task name" maxlength="80"></div>
+        <div data-lbl="Priority"><select data-ptf="prio">${Object.entries(PRIO).map(([k,v]) => `<option value="${k}" ${prioOf(t.id)===k?'selected':''}>${v.l}</option>`).join('')}</select></div>
+        <div class="t-days" data-lbl="${isOne(t) ? 'Due' : 'Days'}">${isOne(t) ? `<input type="date" data-ptf="due" value="${esc(t.due||'')}">` : daysHTML('pt-day', t.id, t.days)}</div>
+        <div data-lbl="Type"><select data-ptf="kind">${kindOpts(t)}</select></div>
+        <div><button class="btn ghost r xs" data-act="pt-del" data-id="${esc(t.id)}">Delete</button></div>
+        <div class="note-in"><input type="text" data-ptf="note" value="${esc(t.note||'')}" placeholder="Optional note" maxlength="140"></div>
+      </div>`).join('') || '<div class="dim">No tasks yet — add one.</div>'}
+    </div></div>`;
+  }
+  if (!ps.length) h += `<div class="boot">${self ? 'You haven’t made any sections yet.' : 'No sections yet.'}</div>`;
+  h += `<button class="btn" data-act="psec-add">+ New section</button>`;
+  $('#view').innerHTML = h;
+}
+
+/* ---------- admin ---------- */
+function swatches(act, id, current, allowNone){
+  return `<div class="swatch">${allowNone ? `<button data-act="${act}" data-id="${esc(id)}" data-v="" class="${!current?'on':''}" title="Section colour" style="background:linear-gradient(135deg,#333 45%,#777 55%)"></button>` : ''}${Object.entries(COLORS).map(([n,v]) => `<button data-act="${act}" data-id="${esc(id)}" data-v="${n}" class="${current===n?'on':''}" title="${n}" style="background:${v}"></button>`).join('')}</div>`;
+}
+function daysHTML(act, id, days){
+  return `<div class="days">${DOW.map((l,i) => `<button data-act="${act}" data-id="${esc(id)}" data-v="${i}" class="${(days||[]).includes(i)?'on':''}">${l[0]}</button>`).join('')}</div>`;
+}
+function renderAdmin(){
+  const pend = pendingQueue().length;
+  const tabs = [['tasks','Tasks'],['sections','Sections'],['queue','Parent checks' + (pend ? ` (${pend})` : '')],['settings','Settings']];
+  if (isOwner()) tabs.push(['crew', teamLabel()]);
+  if (adminTab === 'crew' && !isOwner()) adminTab = 'tasks';
+  let h = `<div class="subtabs">${tabs.map(([k,l]) => `<button class="${adminTab===k?'on':''}" data-act="atab" data-v="${k}">${l}</button>`).join('')}</div>`;
+  h += ({tasks:adTasks, sections:adSections, queue:adQueue, settings:adSettings, crew:adCrew}[adminTab] || adTasks)();
+  $('#view').innerHTML = h;
+}
+function adQueue(){
+  const pq = pendingQueue();
+  return `<div class="panel cut" style="--k:var(--m)"><div class="in"><h4>Waiting on a parent check</h4><div class="rows">` +
+    (pq.map(p => `<div class="row" style="--k:var(--m)"><span class="when">${esc(fmtDay(p.d))}</span><span class="grow">${esc(p.title)}</span>
+      <button class="btn g xs" data-act="ap-ok" data-d="${p.d}" data-id="${esc(p.tid)}">Looks good</button><button class="btn ghost r xs" data-act="ap-no" data-d="${p.d}" data-id="${esc(p.tid)}">Needs redo</button></div>`).join('') || '<div class="dim">Nothing waiting.</div>') +
+    `</div><p class="hint">Turn on "Parent check" for a task to have it come here when it's checked off.</p></div></div>`;
+}
+function adTasks(){
+  let h = `<p class="hint" style="margin:0 0 14px">Edit inline — changes save automatically. Priority can also be changed by tapping the tag on a card.</p>`;
+  for (const c of S.cfg.categories || []) {
+    const list = tasksIn(c.id).filter(t => !t.own);
+    h += `<div class="panel cut" style="--k:${col(c.color)}"><div class="in">
+      <h4><span>${esc(c.name)} <span class="dim" style="letter-spacing:.1em">· ${list.length}</span></span>
+      <button class="btn xs" data-act="addtask" data-id="${esc(c.id)}">+ Task</button></h4>
+      ${list.length ? `<div class="thead"><span>Task</span><span>Section</span><span>Priority</span><span>Days / due</span><span>Type</span><span>Check</span><span>Colour</span><span></span></div>` : ''}
+      ${list.map(t => `<div class="trow" data-task="${esc(t.id)}" style="--k:${t.color?col(t.color):col(c.color)}">
+        <div class="t-title" data-lbl="Task"><input type="text" data-f="title" value="${esc(t.title)}" placeholder="Task name"></div>
+        <div data-lbl="Section"><select data-f="cat">${(S.cfg.categories||[]).map(o => `<option value="${esc(o.id)}" ${o.id===t.cat?'selected':''}>${esc(o.name)}</option>`).join('')}</select></div>
+        <div data-lbl="Priority"><select data-f="prio">${Object.entries(PRIO).map(([k,v]) => `<option value="${k}" ${prioOf(t.id)===k?'selected':''}>${v.l}</option>`).join('')}</select></div>
+        <div class="t-days" data-lbl="${isOne(t) ? 'Due' : 'Days'}">${isOne(t) ? `<input type="date" data-f="due" value="${esc(t.due||'')}">` : daysHTML('tday', t.id, t.days)}</div>
+        <div data-lbl="Type"><select data-f="kind">${kindOpts(t)}</select></div>
+        <div data-lbl="Check"><label class="ck"><input type="checkbox" data-f="verify" ${t.verify?'checked':''}> Parent</label></div>
+        <div data-lbl="Colour">${swatches('tcolor', t.id, t.color, true)}</div>
+        <div><button class="btn ghost r xs" data-act="deltask" data-id="${esc(t.id)}">Delete</button></div>
+        <div class="note-in"><input type="text" data-f="note" value="${esc(t.note||'')}" placeholder="Optional note shown on the card"></div>
+      </div>`).join('') || '<div class="dim">No tasks in this section.</div>'}
+    </div></div>`;
+  }
+  if (!(S.cfg.categories||[]).length) h += `<div class="boot">Add a section first.</div>`;
+  return h;
+}
+function adSections(){
+  const cs = cats();
+  let h = `<p class="hint" style="margin:0 0 14px">Sections are the columns on the checklist. Default days are used for new tasks; “Apply” pushes them to every task in the section.</p>`;
+  h += cs.map((c,i) => `<div class="panel cut" style="--k:${col(c.color)}"><div class="in">
+    <div class="grid2" data-cat="${esc(c.id)}">
+      <label class="fld"><span>Name</span><input type="text" data-cf="name" value="${esc(c.name)}"></label>
+      <div class="fld"><span>Colour</span>${swatches('ccolor', c.id, c.color, false)}</div>
+      <label class="fld"><span>List type</span><select data-cf="listType"><option value="daily" ${!todoSection(c)?'selected':''}>Daily checklist</option><option value="todo" ${todoSection(c)?'selected':''}>To-do list</option></select></label>
+      <div class="fld"><span>Default days</span><div class="inline">${daysHTML('cday', c.id, c.days)}<button class="btn ghost xs" data-act="capply" data-id="${esc(c.id)}">Apply to tasks</button></div></div>
+      <div class="fld"><span>Order</span><div class="inline">
+        <button class="btn ghost xs" data-act="cup" data-id="${esc(c.id)}" ${i===0?'disabled':''}>▲ Up</button>
+        <button class="btn ghost xs" data-act="cdown" data-id="${esc(c.id)}" ${i===cs.length-1?'disabled':''}>▼ Down</button>
+        <button class="btn ghost r xs" data-act="cdel" data-id="${esc(c.id)}">Delete</button></div></div>
+    </div></div></div>`).join('');
+  return h + `<button class="btn" data-act="cadd">+ Add section</button>`;
+}
+function adSettings(){
+  const c = S.cfg;
+  return `<div class="panel cut" style="--k:var(--y)"><div class="in"><h4>Dashboard</h4><div class="grid2">
+    <label class="fld"><span>Title</span><input type="text" data-sf="title" value="${esc(c.title||'')}" placeholder="TITLE_PENDING"></label>
+    <label class="fld"><span>Subtitle</span><input type="text" data-sf="subtitle" value="${esc(c.subtitle||'')}" placeholder="Daily checklist"></label>
+    <label class="fld"><span>Player name (today's card &amp; "View as" button)</span><input type="text" data-sf="playerName" value="${esc(c.playerName||'')}"></label>
+  </div><p class="hint">Checkmarks reset each day at midnight on each device's own clock.</p></div></div>
+  ${vacationPanel()}
+  <div class="panel cut" style="--k:var(--c)"><div class="in"><h4>Backup</h4>
+    <p class="hint" style="margin:0 0 10px">The server also keeps a daily copy in its backups folder.</p>
+    <a class="btn ghost sm" href="/api/export" download>Download backup (.json)</a></div></div>
+  <p class="hint">v${VERSION}</p>`;
+}
+function seenLabel(ms){
+  if (!ms) return 'never';
+  const d = dkey(new Date(ms)), T = today();
+  const time = new Date(ms).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
+  return d === T ? 'today, ' + time : d === addDays(T,-1) ? 'yesterday, ' + time : fmtDay(d);
+}
+function vacationPanel(){
+  const v = vacation(), on = vacationOn(), cs = cats();
+  const ended = v.on && !on;
+  return `<div class="panel cut" style="--k:var(--g)"><div class="in"><h4>Vacation mode ${on ? '<span class="pill vac">On</span>' : ''}</h4>
+    <div class="inline" style="gap:18px">
+      <label class="ck" style="font-size:12px"><input type="checkbox" data-vac="on" ${v.on?'checked':''}> Vacation mode on</label>
+      <label class="fld" style="flex-direction:row;align-items:center;gap:8px"><span>Ends after</span><input type="date" data-vac="until" value="${esc(v.until||'')}" style="width:auto"></label>
+      ${v.until ? '<button class="btn ghost xs" data-act="vac-clear">No end date</button>' : ''}
+    </div>
+    ${ended ? `<p class="hint" style="color:var(--o)">Ended after ${esc(fmtDay(v.until))} — everything is back on the list.</p>` : ''}
+    <div class="section-t" style="margin-top:16px">Pause these sections</div>
+    <div class="inline" style="gap:14px">${cs.map(c => `<label class="ck" style="color:${col(c.color)}"><input type="checkbox" data-vacpause="${esc(c.id)}" ${c.vacPause?'checked':''}> ${esc(c.name)}</label>`).join('')}</div>
+    <p class="hint">Paused sections disappear from the checklist and don't count toward the day while vacation mode is on. Unticked sections stay as normal. Leave "Ends after" blank to keep it on until you switch it off.</p>
+  </div></div>`;
+}
+let accounts = null, accountsLoading = false;
+async function loadAccounts(){
+  if (accountsLoading) return; accountsLoading = true;
+  try { accounts = await window.HOST_API('/api/users'); } catch(e) { toast(e.message || 'Could not load accounts', 'err'); accounts = accounts || []; }
+  accountsLoading = false; schedule();
+}
+function roleSelect(u, player){
+  const opts = [['parent','Parent'],['viewer','Viewer'],['player','Player']].map(([v,l]) => {
+    const taken = v === 'player' && player && player.id !== u.id;
+    return `<option value="${v}" ${u.role===v?'selected':''} ${taken?'disabled':''}>${l}${taken?` (${esc(player.name)})`:''}</option>`;
+  }).join('');
+  return `<select data-acct-role="${esc(u.id)}" style="width:auto">${opts}</select>`;
+}
+function adCrew(){
+  if (!accounts) { loadAccounts(); return '<div class="boot">Loading team…</div>'; }
+  const order = {owner:0, parent:1, player:2, viewer:3};
+  const list = accounts.slice().sort((a,b) => (order[a.role] ?? 9) - (order[b.role] ?? 9) || a.name.localeCompare(b.name));
+  const player = accounts.find(u => u.role === 'player');
+  let h = `<div class="panel cut" style="--k:var(--c)"><div class="in"><h4>Add to ${esc(teamLabel())}</h4>
+    <div class="inline"><input type="text" id="na-name" placeholder="Name (used to log in)" style="flex:1;min-width:150px" autocomplete="off">
+    <input type="text" id="na-pass" placeholder="Password" style="flex:1;min-width:130px" autocomplete="off">
+    <select id="na-role" style="width:auto"><option value="parent">Parent</option><option value="viewer">Viewer</option><option value="player" ${player?'disabled':''}>Player${player?` (${esc(player.name)})`:''}</option></select>
+    <button class="btn c sm" data-act="acct-add">Add</button></div>
+    <p class="hint"><b>Admin</b> (you): everything, including this team list. <b>Parent</b>: edits tasks, sections and settings, and does parent checks. <b>Viewer</b>: sees the checklist and history, can't change anything. <b>Player</b>: the one person the checklist is for${player?` — currently ${esc(player.name)}`:''}.</p></div></div><div class="rows">`;
+  h += list.map(u => {
+    const self = u.id === S.me, own = u.role === 'owner';
+    return `<div class="row" style="--k:${own?'var(--y)':u.role==='parent'?'var(--o)':u.role==='player'?'var(--c)':'var(--line2)'}"><span class="grow"><b>${esc(u.name)}</b>${self?' <span class="dim">(you)</span>':''}</span>
+      <span class="when">seen ${esc(seenLabel(u.lastSeenAt))}</span>
+      ${own ? '<span class="pill w">Admin</span>' : roleSelect(u, player)}
+      <button class="btn ghost y xs" data-act="acct-pass" data-id="${esc(u.id)}">Set password</button>
+      ${!own && !self ? `<button class="btn ghost r xs" data-act="acct-del" data-id="${esc(u.id)}">Remove</button>` : ''}</div>`;
+  }).join('');
+  return h + '</div>';
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const a = b.dataset.act, id = b.dataset.id, v = b.dataset.v;
+  const T = today();
+  switch (a) {
+    case 'tab': view = v; location.hash = v; if (v !== 'ops') qaOpen = false; break;
+    case 'atab': adminTab = v; break;
+    case 'showall': doneView = v === 'done'; showAll = v === '1'; if (doneView) qaOpen = false; break;
+    case 'qa-toggle': toggleQuick(); return;
+    case 'restore': { const d = ONE[id]; if (!d) return; W('completions/' + d, r => r.update({items:{[id]:{status:'void', at:Date.now()}}})); localItem(d, id, {status:'void'}); toast('Back on the list.', 'ok'); break; }
+    case 'del-one': {
+      const t = S.tasks[id]; if (!t) return;
+      if (!await confirmBox({title:'Delete to-do', body:`Delete “${esc(t.title)}”? History is kept.`, ok:'Delete', danger:true})) return;
+      W((t.own ? 'ptasks/' : 'tasks/') + id, r => r.update({archived:T})); return;
+    }
+    case 'sort': sortMode = v; try { localStorage.setItem('cl_sort', v); } catch(_) {} break;
+    case 'preview': preview = !preview; if (preview && view === 'admin') view = 'ops'; break;
+    case 'toggle': toggleTask(id, b.closest('.card')); return;
+    case 'prio': if (!canWrite()) return; setPrio(id, PRIO_CYCLE[prioOf(id)]); return;
+    case 'psec-add': {
+      const id = 'p' + uid();
+      W('psections/' + id, r => r.set({name: S.role === 'player' ? 'My section' : 'New section', color:'cyan', days:[0,1,2,3,4,5,6], created:Date.now()}));
+      setTimeout(() => { const inp = document.querySelector(`[data-psec="${id}"] input[data-pf="name"]`); if (inp) { inp.focus(); inp.select(); } }, 400);
+      return;
+    }
+    case 'psec-color': W('psections/' + id, r => r.update({color:v})); return;
+    case 'psec-day': {
+      const base = (pendingOf('psections/' + id, 'days') ?? S.psec[id]?.days ?? []).slice();
+      const n = +v, i = base.indexOf(n); i >= 0 ? base.splice(i,1) : base.push(n); base.sort();
+      b.classList.toggle('on'); patch('psections/' + id, {days:base}, 250); return;
+    }
+    case 'psec-del': {
+      const c = S.psec[id]; const list = Object.entries(S.ptasks).filter(([,t]) => t.cat === id && !t.archived);
+      if (!await confirmBox({title:'Delete section', body:`Delete “${esc(c?.name)}”${list.length ? ` and its ${list.length} task${list.length===1?'':'s'}` : ''}? History is kept.`, ok:'Delete', danger:true})) return;
+      for (const [tid] of list) await W('ptasks/' + tid, r => r.update({archived:T}));
+      W('psections/' + id, r => r.delete()); return;
+    }
+    case 'pt-add': {
+      const c = S.psec[id]; const tid = 'q' + uid();
+      W('ptasks/' + tid, r => r.set({title:'New task', cat:id, days:(c && c.days) || [0,1,2,3,4,5,6], kind: todoSection(c) ? 'oneoff' : 'required', due:'', verify:false, color:null, note:'', prio:'med', created:T, archived:null, by:S.me||null}));
+      setTimeout(() => { const inp = document.querySelector(`[data-ptask="${tid}"] input[data-ptf="title"]`); if (inp) { inp.focus(); inp.select(); } }, 400);
+      return;
+    }
+    case 'pt-day': {
+      const base = (pendingOf('ptasks/' + id, 'days') ?? S.ptasks[id]?.days ?? []).slice();
+      const n = +v, i = base.indexOf(n); i >= 0 ? base.splice(i,1) : base.push(n); base.sort();
+      b.classList.toggle('on'); patch('ptasks/' + id, {days:base}, 250); return;
+    }
+    case 'pt-del': {
+      if (!await confirmBox({title:'Delete task', body:`Delete “${esc(S.ptasks[id]?.title)}”? History is kept.`, ok:'Delete', danger:true})) return;
+      W('ptasks/' + id, r => r.update({archived:T})); return;
+    }
+    case 'hmode': histMode = v === 'days' ? 'days' : 'trends'; try { localStorage.setItem('cl_hist', histMode); } catch(_) {} break;
+    case 'trange': trendRange = +v || 28; break;
+    case 'vac-clear': patch('config/main', {vacation: {...vacation(), until:''}}, 0); break;
+    case 'logout': try { await window.HOST_API('/api/logout', {method:'POST'}); } catch(_) {} location.reload(); return;
+    case 'init': W('config/main', r => r.set({title:'', subtitle:'Daily checklist', startDate:T, categories:[], admins:[], playerName:''})); return;
+    case 'ap-ok': W('completions/' + b.dataset.d, r => r.update({items:{[id]:{status:'approved', decidedAt:Date.now()}}})); return;
+    case 'ap-no': W('completions/' + b.dataset.d, r => r.update({items:{[id]:{status:'rejected', decidedAt:Date.now()}}})); return;
+    case 'addtask': {
+      const c = (S.cfg.categories||[]).find(x => x.id === id);
+      const tid = uid();
+      W('tasks/' + tid, r => r.set({title:'New task', cat:id, days:(c && c.days) || [0,1,2,3,4,5,6], kind: todoSection(c) ? 'oneoff' : c && /volunt|optional/i.test(c.name) ? 'voluntary' : 'required', due:'', verify:false, color:null, note:'', prio:'med', created:T, archived:null}));
+      setTimeout(() => { const inp = document.querySelector(`[data-task="${tid}"] input[data-f="title"]`); if (inp) { inp.focus(); inp.select(); } }, 400);
+      return;
+    }
+    case 'deltask': {
+      if (!await confirmBox({title:'Delete task', body:`Delete “${esc(S.tasks[id]?.title)}”? History is kept.`, ok:'Delete', danger:true})) return;
+      W('tasks/' + id, r => r.update({archived:T})); return;
+    }
+    case 'tday': {
+      const base = (pendingOf('tasks/' + id, 'days') ?? S.tasks[id]?.days ?? []).slice();
+      const n = +v; const i = base.indexOf(n); i >= 0 ? base.splice(i,1) : base.push(n); base.sort();
+      b.classList.toggle('on'); patch('tasks/' + id, {days:base}, 250); return;
+    }
+    case 'tcolor': W('tasks/' + id, r => r.update({color: v || null})); return;
+    case 'cadd': { const cs = cats(); cs.push({id:'c' + uid(), name:'New section', color:'white', days:[0,1,2,3,4,5,6]}); patch('config/main', {categories:cs}, 0); return; }
+    case 'ccolor': case 'cday': case 'cup': case 'cdown': {
+      const cs = cats().map(c => ({...c, days:(c.days||[]).slice()}));
+      const i = cs.findIndex(c => c.id === id); if (i < 0) return;
+      if (a === 'ccolor') cs[i].color = v;
+      if (a === 'cday') { const n = +v, j = cs[i].days.indexOf(n); j >= 0 ? cs[i].days.splice(j,1) : cs[i].days.push(n); cs[i].days.sort(); }
+      if (a === 'cup' && i > 0) [cs[i-1], cs[i]] = [cs[i], cs[i-1]];
+      if (a === 'cdown' && i < cs.length-1) [cs[i+1], cs[i]] = [cs[i], cs[i+1]];
+      patch('config/main', {categories:cs}, a === 'cday' ? 250 : 0);
+      if (a === 'cday') { b.classList.toggle('on'); return; }
+      break;
+    }
+    case 'capply': {
+      const c = cats().find(x => x.id === id); const list = tasksIn(id).filter(t => t.kind !== 'voluntary');
+      if (!c || !await confirmBox({title:'Apply default days', body:`Set ${list.length} task(s) in ${esc(c.name)} to the section's default days?`, ok:'Apply'})) return;
+      for (const t of list) await W('tasks/' + t.id, r => r.update({days:(c.days||[]).slice()}));
+      return;
+    }
+    case 'cdel': {
+      const c = cats().find(x => x.id === id); const n = tasksIn(id).length;
+      if (n) return confirmBox({title:'Section not empty', body:`Move or delete the ${n} task(s) in ${esc(c?.name)} first.`, ok:'OK'});
+      if (!await confirmBox({title:'Delete section', body:`Delete ${esc(c?.name)}?`, ok:'Delete', danger:true})) return;
+      patch('config/main', {categories:cats().filter(x => x.id !== id)}, 0); return;
+    }
+    case 'acct-add': {
+      const name = $('#na-name').value.trim(), password = $('#na-pass').value, role = $('#na-role').value;
+      try { await window.HOST_API('/api/users', {method:'POST', body:{name, password, role}}); toast('Account added: ' + name, 'ok'); accounts = null; } catch(e) { toast(e.message, 'err'); }
+      break;
+    }
+    case 'acct-role': try { await window.HOST_API('/api/users/' + id, {method:'PATCH', body:{role:v}}); accounts = null; } catch(e) { toast(e.message, 'err'); } break;
+    case 'acct-pass': {
+      const u = (accounts || []).find(x => x.id === id);
+      const pw = await promptBox({title:'Set password', body:`New password for <b>${esc(u?.name)}</b>:`, ok:'Set password'});
+      if (!pw) return;
+      try { await window.HOST_API('/api/users/' + id, {method:'PATCH', body:{password:pw}}); toast('Password updated.', 'ok'); } catch(e) { toast(e.message, 'err'); }
+      return;
+    }
+    case 'acct-del': {
+      const u = (accounts || []).find(x => x.id === id);
+      if (!await confirmBox({title:'Remove account', body:`Remove <b>${esc(u?.name)}</b>? They'll be signed out.`, ok:'Remove', danger:true})) return;
+      try { await window.HOST_API('/api/users/' + id, {method:'DELETE'}); accounts = null; } catch(e) { toast(e.message, 'err'); }
+      break;
+    }
+    default: return;
+  }
+  schedule();
+});
+function onField(e){
+  const t = e.target;
+  const pr = t.closest('[data-ptask]');
+  if (pr && t.dataset.ptf) {
+    const f = t.dataset.ptf;
+    if (f === 'prio') { setPrio(pr.dataset.ptask, t.value); return; }
+    patch('ptasks/' + pr.dataset.ptask, {[f]: t.value}, e.type === 'change' ? 0 : 500);
+    if (f === 'kind') kindSwitched(t, `[data-ptask="${pr.dataset.ptask}"] input[data-ptf="due"]`);
+    return;
+  }
+  const psr = t.closest('[data-psec]');
+  if (psr && t.dataset.pf) { patch('psections/' + psr.dataset.psec, {[t.dataset.pf]: t.value}, 500); return; }
+  if (t.dataset.vac) {
+    const v = {...vacation()};
+    if (t.dataset.vac === 'on') {
+      if (t.checked) {
+        if (v.on && v.until && v.until < today()) { closeVacation(v); v.until = ''; }   // an earlier break that ended by date
+        if (!v.on || !v.since || (v.until && v.until < today())) v.since = today();
+        v.on = true;
+      } else { closeVacation(v); v.on = false; v.since = ''; }
+      const cs = cats();
+      if (v.on && !cs.some(c => 'vacPause' in c)) patch('config/main', {categories: cs.map(c => ({...c, vacPause: /school|chore/i.test(c.name)}))}, 0);
+    } else {
+      if (t.value && !/^\d{4}-\d{2}-\d{2}$/.test(t.value)) return;
+      v.until = t.value || '';
+    }
+    patch('config/main', {vacation: v}, 0); setTimeout(schedule, 50); return;
+  }
+  if (t.dataset.vacpause) {
+    patch('config/main', {categories: cats().map(c => c.id === t.dataset.vacpause ? {...c, vacPause: t.checked} : c)}, 0);
+    setTimeout(schedule, 50); return;
+  }
+  if (t.dataset.acctRole) {
+    const id = t.dataset.acctRole, role = t.value;
+    window.HOST_API('/api/users/' + id, {method:'PATCH', body:{role}}).then(() => { toast('Role updated.', 'ok'); accounts = null; schedule(); })
+      .catch(err => { toast(err.message, 'err'); accounts = null; schedule(); });
+    return;
+  }
+  const tr = t.closest('[data-task]');
+  if (tr && t.dataset.f) {
+    const f = t.dataset.f; const val = t.type === 'checkbox' ? t.checked : t.value;
+    if (f === 'prio') { setPrio(tr.dataset.task, val); return; }
+    patch('tasks/' + tr.dataset.task, {[f]: val}, e.type === 'change' ? 0 : 500);
+    if (f === 'kind') { kindSwitched(t, `[data-task="${tr.dataset.task}"] input[data-f="due"]`); return; }
+    if (f === 'cat') setTimeout(schedule, 50);
+    return;
+  }
+  const cr = t.closest('[data-cat]');
+  if (cr && t.dataset.cf) { patch('config/main', {categories:cats().map(c => c.id === cr.dataset.cat ? {...c, [t.dataset.cf]: t.value} : c)}, 500); return; }
+  if (t.dataset.sf) patch('config/main', {[t.dataset.sf]: t.value}, 500);
+}
+document.addEventListener('input', e => { if (e.target.type !== 'checkbox' && e.target.type !== 'date' && e.target.tagName !== 'SELECT') onField(e); });
+document.addEventListener('change', e => { if (e.target.type === 'date') onField(e); });
+document.addEventListener('change', e => { if (e.target.type === 'checkbox' || e.target.tagName === 'SELECT') onField(e); });
+document.addEventListener('focusout', () => setTimeout(() => { if (pendingRender) schedule(); }, 0));
+window.addEventListener('hashchange', () => { const h = location.hash.slice(1); if (['ops','hist','trends','admin','mine'].includes(h)) { if (h === 'trends') { histMode = 'trends'; view = 'hist'; } else view = h; schedule(); } });
+
+/* ---------- boot ---------- */
+function allReady(){ return KEYS.every(k => S.ready.has(k)); }
+let lastDay = today(), registered = false;
+function onData(){
+  mergeTasks();
+  if (allReady()) {
+    S.stale = false; S.booted = true;
+    fixFutureDates();
+    if (!registered && S.me && canWrite()) {
+      registered = true;
+      if (S.people[S.me]?.lastSeen !== today()) { try { W('people/' + S.me, r => r.set({lastSeen:today()})); } catch(_){} }
+    }
+  }
+  schedule();
+}
+function sub(path, key){
+  const isDoc = path.split('/').length % 2 === 0;
+  const ref = isDoc ? S.db.doc(path) : S.db.collection(path);
+  ref.onSnapshot(snap => {
+    if (isDoc) S[key] = snap.exists ? snap.data() : null;
+    else { const o = {}; snap.docs.forEach(d => { o[d.id] = d.data(); }); S[key] = o; }
+    if (!snap.metadata.fromCache) S.ready.add(key);
+    onData();
+  }, err => { console.warn('sub error', path, err); S.err = err; S.ready.add(key); onData(); });
+}
+async function boot(){
+  const h0 = location.hash.slice(1);
+  if (['ops','hist','trends','admin','mine'].includes(h0)) { view = h0 === 'trends' ? 'hist' : h0; if (h0 === 'trends') histMode = 'trends'; }
+  let db = null, user = null;
+  try { if (window.claude && window.claude.use) [db, user] = await Promise.all([window.claude.use('db'), window.claude.use('user')]); } catch(_) {}
+  if (!db) { S.booted = true; render(); $('#view').innerHTML = `<div class="boot">Data link unavailable.<br>Check the server and reload.</div>`; return; }
+  S.db = db; S.user = user;
+  try { S.role = await user.role(); S.myName = (await user.me()).name; S.me = await user.id(); } catch(_) {}
+  if (S.role === 'admin') S.role = 'parent';
+  S.canWrite = S.role !== 'viewer';
+  sub('config/main','cfg'); sub('board/main','board'); sub('tasks','tasksRaw'); sub('ptasks','ptasks'); sub('psections','psec'); sub('completions','comp'); sub('people','people');
+  setTimeout(() => { if (!allReady()) { S.stale = true; S.booted = true; schedule(); } }, 10000);
+  setInterval(() => { const t = today(); if (t !== lastDay) { lastDay = t; schedule(); } }, 30000);
+}
+render();
+boot();
+})();
+</script>
+</body>
+</html>

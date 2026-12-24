@@ -1,0 +1,480 @@
+{
+ "config/main": {
+  "title": "RP - Race Points",
+  "subtitle": "Daily checklist",
+  "startDate": "__TODAY__",
+  "playerName": "",
+  "admins": [],
+  "categories": [
+   {
+    "id": "before",
+    "name": "Before School",
+    "color": "yellow",
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "school",
+    "name": "At School",
+    "color": "cyan",
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "after",
+    "name": "After School",
+    "color": "orange",
+    "days": [
+     1,
+     2,
+     3,
+     4,
+     5
+    ]
+   },
+   {
+    "id": "weekend",
+    "name": "Weekends",
+    "color": "magenta",
+    "days": [
+     0,
+     6
+    ]
+   },
+   {
+    "id": "exec",
+    "name": "Executive Function",
+    "color": "green",
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ]
+   },
+   {
+    "id": "chores",
+    "name": "House Chores",
+    "color": "red",
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ]
+   },
+   {
+    "id": "vol",
+    "name": "Voluntary Contributions",
+    "color": "purple",
+    "days": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ]
+   }
+  ]
+ },
+ "tasks/b1": {
+  "title": "Get up on your own",
+  "cat": "before",
+  "days": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "kind": "required",
+  "verify": false,
+  "color": null,
+  "note": "",
+  "prio": "med",
+  "created": "__TODAY__",
+  "archived": null
+ },
+ "tasks/b2": {
+  "title": "Make bed",
+  "cat": "before",
+  "days": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "kind": "required",
+  "verify": false,
+  "color": null,
+  "note": "",
+  "prio": "med",
+  "created": "__TODAY__",
+  "archived": null
+ },
+ "tasks/b3": {
+  "title": "Make own breakfast",
+  "cat": "before",
+  "days": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "kind": "required",
+  "verify": false,
+  "color": null,
+  "note": "",
+  "prio": "med",
+  "created": "__TODAY__",
+  "archived": null
+ },
+ "tasks/b4": {
+  "title": "Put away breakfast tray",
+  "cat": "before",
+  "days": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "kind": "required",
+  "verify": false,
+  "color": null,
+  "note": "Rinse and stack in dishwasher",
+  "prio": "med",
+  "created": "__TODAY__",
+  "archived": null
+ },
+ "tasks/s1": {
+  "title": "Engagement",
+  "cat": "school",
+  "days": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "kind": "voluntary",
+  "verify": true,
+  "color": null,
+  "note": "good emails from teachers, nothing stating lack of.",
+  "prio": "med",
+  "created": "__TODAY__",
+  "archived": null
+ },
+ "tasks/s2": {
+  "title": "Get to school on time",
+  "cat": "school",
+  "days": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "kind": "required",
+  "verify": false,
+  "color": null,
+  "note": "",
+  "prio": "med",
+  "created": "__TODAY__",
+  "archived": null
+ },
+ "tasks/s3": {
+  "title": "Turn in homework",
+  "cat": "school",
+  "days": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "kind": "required",
+  "verify": false,
+  "color": null,
+  "note": "",
+  "prio": "med",
+  "created": "__TODAY__",
+  "archived": null
+ },
+ "tasks/a1": {
+  "title": "All homework done",
+  "cat": "after",
+  "days": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "kind": "required",
+  "verify": true,
+  "color": null,
+  "note": "",
+  "prio": "med",
+  "created": "__TODAY__",
+  "archived": null
+ },
+ "tasks/a2": {
+  "title": "Clean out lunch container",
+  "cat": "after",
+  "days": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "kind": "required",
+  "verify": false,
+  "color": null,
+  "note": "",
+  "prio": "med",
+  "created": "__TODAY__",
+  "archived": null
+ },
+ "tasks/a3": {
+  "title": "Put away stuff",
+  "cat": "after",
+  "days": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "kind": "required",
+  "verify": false,
+  "color": null,
+  "note": "Backpack, shoes, jacket",
+  "prio": "med",
+  "created": "__TODAY__",
+  "archived": null
+ },
+ "tasks/w1": {
+  "title": "Clean room",
+  "cat": "weekend",
+  "days": [
+   0,
+   6
+  ],
+  "kind": "required",
+  "verify": true,
+  "color": null,
+  "note": "",
+  "prio": "med",
+  "created": "__TODAY__",
+  "archived": null
+ },
+ "tasks/w2": {
+  "title": "Touch Grass",
+  "cat": "weekend",
+  "days": [
+   6
+  ],
+  "kind": "required",
+  "verify": false,
+  "color": null,
+  "note": "Go outside and play!",
+  "prio": "med",
+  "created": "__TODAY__",
+  "archived": null
+ },
+ "tasks/e1": {
+  "title": "Brush teeth (AM)",
+  "cat": "exec",
+  "days": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6
+  ],
+  "kind": "required",
+  "verify": false,
+  "color": null,
+  "note": "",
+  "prio": "med",
+  "created": "__TODAY__",
+  "archived": null
+ },
+ "tasks/e2": {
+  "title": "Brush teeth (PM)",
+  "cat": "exec",
+  "days": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6
+  ],
+  "kind": "required",
+  "verify": false,
+  "color": null,
+  "note": "",
+  "prio": "med",
+  "created": "__TODAY__",
+  "archived": null
+ },
+ "tasks/e3": {
+  "title": "Shower",
+  "cat": "exec",
+  "days": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6
+  ],
+  "kind": "required",
+  "verify": false,
+  "color": null,
+  "note": "",
+  "prio": "med",
+  "created": "__TODAY__",
+  "archived": null
+ },
+ "tasks/h1": {
+  "title": "Empty dishwasher",
+  "cat": "chores",
+  "days": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6
+  ],
+  "kind": "required",
+  "verify": false,
+  "color": null,
+  "note": "",
+  "prio": "med",
+  "created": "__TODAY__",
+  "archived": null
+ },
+ "tasks/h2": {
+  "title": "Take out trash",
+  "cat": "chores",
+  "days": [
+   2,
+   5
+  ],
+  "kind": "required",
+  "verify": false,
+  "color": null,
+  "note": "",
+  "prio": "med",
+  "created": "__TODAY__",
+  "archived": null
+ },
+ "tasks/v1": {
+  "title": "Help cook dinner",
+  "cat": "vol",
+  "days": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6
+  ],
+  "kind": "voluntary",
+  "verify": true,
+  "color": null,
+  "note": "",
+  "prio": "med",
+  "created": "__TODAY__",
+  "archived": null
+ },
+ "tasks/v2": {
+  "title": "Set up dinner table",
+  "cat": "vol",
+  "days": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6
+  ],
+  "kind": "voluntary",
+  "verify": true,
+  "color": null,
+  "note": "Water, napkins",
+  "prio": "med",
+  "created": "__TODAY__",
+  "archived": null
+ },
+ "board/main": {
+  "order": {
+   "before": [
+    "b1",
+    "b2",
+    "b3",
+    "b4"
+   ],
+   "school": [
+    "s1",
+    "s2",
+    "s3"
+   ],
+   "after": [
+    "a1",
+    "a2",
+    "a3"
+   ],
+   "weekend": [
+    "w1",
+    "w2"
+   ],
+   "exec": [
+    "e1",
+    "e2",
+    "e3"
+   ],
+   "chores": [
+    "h1",
+    "h2"
+   ],
+   "vol": [
+    "v1",
+    "v2"
+   ]
+  },
+  "prio": {}
+ }
+}

@@ -1,0 +1,11 @@
+services:
+  points:
+    build: .
+    container_name: points-dashboard
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./data:/data
+    environment:
+      - TZ=America/Los_Angeles
