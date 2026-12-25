@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* Daily Checklist v2.5.4 — self-hosted server. Zero dependencies (Node 18+).
+/* Daily Checklist v2.5.7 — self-hosted server. Zero dependencies (Node 18+).
  *   node server.js                         start the server
  *   node server.js reset-password <name> <new-password>
  */
@@ -324,4 +324,4 @@ const server = http.createServer(async (req, res) => {
 backup(); setInterval(backup, 6 * 3600e3);
 const shutdown = () => { try { if (dbTimer) flushDb(); } catch { } process.exit(0); };
 process.on('SIGINT', shutdown); process.on('SIGTERM', shutdown);
-server.listen(PORT, HOST, () => console.log(`Daily Checklist v2.5.4 running on http://${HOST === '0.0.0.0' ? 'localhost' : HOST}:${PORT}  (data: ${DATA})`));
+server.listen(PORT, HOST, () => console.log(`Daily Checklist v2.5.7 running on http://${HOST === '0.0.0.0' ? 'localhost' : HOST}:${PORT}  (data: ${DATA})`));

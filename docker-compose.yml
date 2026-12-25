@@ -1,7 +1,7 @@
 services:
-  points:
+  app:
     build: .
-    container_name: points-dashboard
+    container_name: race-daily
     restart: unless-stopped
     ports:
       - "3000:3000"

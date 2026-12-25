@@ -1,8 +1,8 @@
 {
-  "name": "daily-checklist",
-  "version": "2.5.4",
+  "name": "race-daily",
+  "version": "2.5.7",
   "private": true,
-  "description": "Self-hosted daily checklist with categories and priorities",
+  "description": "Self-hosted daily checklist for a teen, with parents as admins",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"
