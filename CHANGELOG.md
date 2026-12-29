@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.5.8
+- MIT license added (`LICENSE`), with the bundled fonts' Open Font License notices in `public/fonts/LICENSE.txt`.
+
 ## 2.5.7
 - README: describes the cyberpunk look and feel.
 

@@ -1,8 +1,9 @@
 {
   "name": "race-daily",
-  "version": "2.5.7",
+  "version": "2.5.8",
   "private": true,
   "description": "Self-hosted daily checklist for a teen, with parents as admins",
+  "license": "MIT",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"

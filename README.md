@@ -4,7 +4,7 @@ A self-hosted daily checklist for a teen, with parents as admins, styled as a cy
 
 It's one small Node.js server with **no dependencies** and no build step. The page loads nothing from other sites: fonts and the drag-and-drop library ship with the app. Data is saved as JSON files on the server.
 
-Current version: **2.5.7** (see [CHANGELOG.md](CHANGELOG.md)).
+Current version: **2.5.8** (see [CHANGELOG.md](CHANGELOG.md)).
 
 ## Look and feel
 
@@ -144,15 +144,19 @@ public/
   favicon.svg, favicon.ico, apple-touch-icon.png, icon-512.png, site.webmanifest
 Dockerfile, docker-compose.yml
 CHANGELOG.md         Version history
+LICENSE              MIT license, plus notices for bundled fonts and SortableJS
 ```
 
 To rebrand, replace the icon files at the same names and edit the name in `public/site.webmanifest`. The title, subtitle and player name are set in **Admin → Settings**.
 
 ## Versioning
 
-Each release bumps the version in `package.json`, `server.js`, `public/index.html` (the `VERSION` constant and the comment at the top) and this README, and gets an entry in `CHANGELOG.md`. Tag releases in Git as `v2.5.7` and so on.
+Each release bumps the version in `package.json`, `server.js`, `public/index.html` (the `VERSION` constant and the comment at the top) and this README, and gets an entry in `CHANGELOG.md`. Tag releases in Git as `v2.5.8` and so on.
 
 ## Notes
 
 - Check-offs come from the player's own browser, so a determined teen could fake one with developer tools. The **Parent check** option and **History** are the safeguards.
-- `seed.json` contains the family's own starter routine. Keep the repository **private** unless you replace it with generic tasks.
+
+## License
+
+[MIT](LICENSE) © 2026 Robin Andersen. The bundled fonts (SIL Open Font License) and SortableJS (MIT) keep their own licenses, noted in the same file.
