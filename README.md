@@ -6,6 +6,12 @@ It's one small Node.js server with **no dependencies** and no build step. The pa
 
 Current version: **2.5.8** (see [CHANGELOG.md](CHANGELOG.md)).
 
+## Screenshot
+
+![Race Daily checklist](docs/screenshots/race-daily-checklist.png)
+
+*Shown on a demo install with sample data.*
+
 ## Look and feel
 
 Inspired by Cyberpunk 2077's interface, kept clean rather than busy.
